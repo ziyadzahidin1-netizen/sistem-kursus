@@ -1032,7 +1032,9 @@
         <section class="nus-table-card">
             <div class="nus-filter-toolbar">
                 <div class="nus-filter-controls">
-                    <input type="text" id="filter-search-app" class="nus-input-clean" placeholder="Cari nama pemohon, No. IC atau nama kursus..." onkeyup="filterApplicationsTable()">
+                    <select id="filter-kursus-app" class="nus-select-clean" style="min-width: 260px; flex: 1; max-width: 420px;" onchange="filterApplicationsTable()">
+                        <option value="">-- Semua Kursus Diterbitkan --</option>
+                    </select>
                     
                     <select id="filter-status-app" class="nus-select-clean" onchange="filterApplicationsTable()">
                         <option value="">-- Semua Status --</option>
@@ -1136,6 +1138,7 @@
             }
 
             setupNavbar();
+            loadPublishedCoursesDropdown();
             loadAllApplications();
             initAdminApplicationsRealtime();
 
@@ -1250,6 +1253,9 @@
                         if (data.type === 'APPLICATION_UPDATED') {
                             loadAllApplications();
                         }
+                        if (data.type === 'COURSE_UPDATED') {
+                            loadPublishedCoursesDropdown();
+                        }
                     } catch (err) {
                         console.error("Ralat SSE Parse:", err);
                     }
@@ -1258,6 +1264,33 @@
                 eventSource.onerror = function(err) {
                     console.warn("Ralat sambungan SSE Realtime:", err);
                 };
+            }
+        }
+
+        async function loadPublishedCoursesDropdown() {
+            const selectEl = document.getElementById('filter-kursus-app');
+            if (!selectEl) return;
+
+            try {
+                const res = await fetch('/api/kursus?mode=fast');
+                if (res.ok) {
+                    const courses = await res.json();
+                    const currentVal = selectEl.value;
+                    selectEl.innerHTML = '<option value="">-- Semua Kursus Diterbitkan --</option>';
+
+                    courses.forEach(course => {
+                        if (course.tajuk) {
+                            const option = document.createElement('option');
+                            option.value = course.tajuk;
+                            option.textContent = course.tajuk;
+                            selectEl.appendChild(option);
+                        }
+                    });
+
+                    if (currentVal) selectEl.value = currentVal;
+                }
+            } catch (err) {
+                console.error('Gagal memuatkan senarai kursus diterbitkan:', err);
             }
         }
 
@@ -1335,16 +1368,12 @@
         }
 
         function filterApplicationsTable() {
-            const searchKeyword = (document.getElementById('filter-search-app')?.value || '').toLowerCase().trim();
+            const selectedKursus = (document.getElementById('filter-kursus-app')?.value || '').toLowerCase().trim();
             const statusFilter = document.getElementById('filter-status-app')?.value || '';
 
             const filtered = cachedAppList.filter(item => {
-                const nama = (item.nama_pemohon || item.nama || '').toLowerCase();
-                const ic = (item.ic || item.user_ic || '').toLowerCase();
-                const kursus = (item.nama_kursus || item.kursus || '').toLowerCase();
-                const kod = (item.kod_kursus || '').toLowerCase();
-
-                const matchKeyword = !searchKeyword || nama.includes(searchKeyword) || ic.includes(searchKeyword) || kursus.includes(searchKeyword) || kod.includes(searchKeyword);
+                const kursus = (item.nama_kursus || item.kursus || '').toLowerCase().trim();
+                const matchKursus = !selectedKursus || kursus === selectedKursus;
 
                 let matchStatus = true;
                 if (statusFilter === 'Berjaya') {
@@ -1355,7 +1384,7 @@
                     matchStatus = (item.status !== 'Berjaya' && item.status !== 'Lulus' && item.status !== 'Tidak Berjaya');
                 }
 
-                return matchKeyword && matchStatus;
+                return matchKursus && matchStatus;
             });
 
             renderApplicationsRows(filtered);
@@ -1502,3 +1531,4 @@
     </script>
 </body>
 </html>
+```[cite: 2, 4]

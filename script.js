@@ -2,14 +2,17 @@
 // 1. DASHBOARD & STATISTIK LIVE
 // ==========================================
 async function loadDashboardStats() {
+    // Elakkan panggilan API yang tidak perlu jika halaman semasa tiada elemen statistik
+    if (!document.getElementById('stat-kursus')) return;
+
     let totalKursus = 0;
     let totalBidang = 0;
     let totalPusat = 0;
     let totalPeserta = 0;
 
     try {
-        // Ambil data senarai kursus dari Backend API secara terus
-        const coursesResponse = await fetch('/api/kursus');
+        // Ambil data senarai kursus dalam mode pantas (tanpa gambar Base64)
+        const coursesResponse = await fetch('/api/kursus?mode=fast');
         if (coursesResponse.ok) {
             const courses = await coursesResponse.json();
             totalKursus = courses.length;
@@ -145,6 +148,7 @@ function initRealtimeListener() {
                 if (typeof renderAdminCoursesOnly === 'function') renderAdminCoursesOnly();
                 if (typeof loadCourses === 'function') loadCourses();
                 if (typeof loadCourseDropdown === 'function') loadCourseDropdown();
+                if (typeof loadAdminCoursesDropdown === 'function') loadAdminCoursesDropdown();
                 loadDashboardStats();
             }
 
