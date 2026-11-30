@@ -18,8 +18,15 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-// Sajikan fail statik HTML/CSS/JS dari folder semasa
-app.use(express.static(path.join(__dirname)));
+// Sajikan fail statik HTML/CSS/JS dari folder semasa dengan cache browser
+app.use(express.static(path.join(__dirname), {
+    maxAge: '1h',
+    setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+        }
+    }
+}));
 
 // Array Simpanan Memori (Fallback jika Supabase tiada/gagal)
 let memoryApplications = [];
@@ -27,8 +34,28 @@ let memoryAdminModules = {};
 let memoryKertasPerakuanList = [];
 let memorySorotan = [];
 
-// Helper untuk dapatkan Supabase Client dengan selamat tanpa crash
+// =========================================================================
+// CACHE MEMORI PELAYAN (TEKS & GAMBAR DIASINGKAN SUPAYA SANGAT PANTAS)
+// =========================================================================
+let cachedCoursesLight = null;      // Teks sahaja (< 10KB)
+let cachedCoursesImages = {};       // Gambar Base64 mengikut ID
+let cachedCoursesTimestamp = 0;
+const COURSES_CACHE_TTL = 5 * 60 * 1000; // 5 minit
+
+function invalidateCoursesCache() {
+    cachedCoursesLight = null;
+    cachedCoursesImages = {};
+    cachedCoursesTimestamp = 0;
+}
+
+// =========================================================================
+// SINGLETON SUPABASE CLIENT
+// =========================================================================
+let supabaseInstance = null;
+
 function getSupabase() {
+    if (supabaseInstance) return supabaseInstance;
+
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_KEY;
 
@@ -38,13 +65,14 @@ function getSupabase() {
     }
 
     try {
-        return createClient(supabaseUrl, supabaseKey, {
+        supabaseInstance = createClient(supabaseUrl, supabaseKey, {
             auth: {
                 persistSession: false,
                 autoRefreshToken: false,
                 detectSessionInUrl: false
             }
         });
+        return supabaseInstance;
     } catch (err) {
         console.error("Supabase Init Error:", err.message);
         return null;
@@ -54,13 +82,13 @@ function getSupabase() {
 // Helper function untuk menapis lajur yang tidak wujud dengan selamat
 async function filterExistingColumns(supabase, tableName, payload) {
     try {
-        const { data, error } = await supabase.from(tableName).select('*').limit(1);
-        
-        if (error || !data || data.length === 0) {
-            return payload;
-        }
+        const { data, error } = await supabase.from(tableName).select('id').limit(1);
+        if (error) return payload;
 
-        const existingKeys = Object.keys(data[0]);
+        const { data: sample } = await supabase.from(tableName).select('*').limit(1);
+        if (!sample || sample.length === 0) return payload;
+
+        const existingKeys = Object.keys(sample[0]);
         const filteredPayload = {};
         for (const key of Object.keys(payload)) {
             if (existingKeys.includes(key)) {
@@ -74,7 +102,7 @@ async function filterExistingColumns(supabase, tableName, payload) {
     }
 }
 
-// Helper parse tarikh di backend (YYYY-MM-DD, DD/MM/YYYY, atau Teks Melayu)
+// Helper parse tarikh di backend
 function parseDateBackend(dateStr) {
     if (!dateStr) return null;
     const str = String(dateStr).trim();
@@ -283,18 +311,89 @@ app.post('/api/login', async function(req, res) {
     }
 });
 
-// 4. API PENGURUSAN KURSUS
+// =========================================================================
+// 4. API PENGURUSAN KURSUS (MODE PANTAS: ?mode=fast HANYA HANTAR TEKS SAHAJA)
+// =========================================================================
 app.get('/api/kursus', async (req, res) => {
     try {
+        const isFastMode = req.query.mode === 'fast';
+        const now = Date.now();
+
+        // Jika mode pantas & cache sedia ada, terus balas < 5ms
+        if (isFastMode && cachedCoursesLight && (now - cachedCoursesTimestamp) < COURSES_CACHE_TTL) {
+            res.setHeader('Cache-Control', 'public, max-age=60');
+            return res.status(200).json(cachedCoursesLight);
+        }
+
         const supabase = getSupabase();
         if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
 
+        if (isFastMode) {
+            // HANYA PILIH MEDAN TEKS (TANPA gambar_url BASE64 YANG BERAT!)
+            const { data, error } = await supabase
+                .from('courses')
+                .select('id, tajuk, tarikh, tarikh_tutup, tempat, penerangan, bidang, masa, created_at')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                // Fallback jika salah satu kolum tidak wujud
+                const fallbackRes = await supabase.from('courses').select('*').order('created_at', { ascending: false });
+                if (fallbackRes.error) return res.status(500).json({ error: fallbackRes.error.message });
+                
+                const stripped = (fallbackRes.data || []).map(c => {
+                    if (c.gambar_url) cachedCoursesImages[c.id] = c.gambar_url;
+                    const { gambar_url, objektif, ...rest } = c;
+                    return { ...rest, has_image: Boolean(gambar_url) };
+                });
+                cachedCoursesLight = stripped;
+                cachedCoursesTimestamp = now;
+                return res.status(200).json(stripped);
+            }
+
+            const lightList = (data || []).map(item => ({ ...item, has_image: true }));
+            cachedCoursesLight = lightList;
+            cachedCoursesTimestamp = now;
+
+            res.setHeader('Cache-Control', 'public, max-age=60');
+            return res.status(200).json(lightList);
+        }
+
+        // Panggilan penuh biasa (untuk halaman maklumat lanjut / admin)
         const { data, error } = await supabase.from('courses').select('*').order('created_at', { ascending: false });
         if (error) return res.status(500).json({ error: error.message });
 
         return res.status(200).json(data || []);
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
+    }
+});
+
+// ENDPOINT KHUSUS UNTUK MUAT GAMBAR KURSUS SATU PERSATU SECARA ASYNC
+app.get('/api/kursus/:id/gambar', async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (cachedCoursesImages[id]) {
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            return res.status(200).json({ gambar_url: cachedCoursesImages[id] });
+        }
+
+        const supabase = getSupabase();
+        if (!supabase) return res.status(200).json({ gambar_url: 'logo.png' });
+
+        const { data, error } = await supabase
+            .from('courses')
+            .select('gambar_url')
+            .eq('id', id)
+            .maybeSingle();
+
+        const imgUrl = (!error && data && data.gambar_url) ? data.gambar_url : 'logo.png';
+        cachedCoursesImages[id] = imgUrl;
+
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        return res.status(200).json({ gambar_url: imgUrl });
+    } catch (error) {
+        return res.status(200).json({ gambar_url: 'logo.png' });
     }
 });
 
@@ -315,6 +414,7 @@ app.post('/api/kursus', async (req, res) => {
         const { data, error } = await supabase.from('courses').insert([safePayload]);
         if (error) return res.status(500).json({ error: error.message });
 
+        invalidateCoursesCache();
         broadcastEvent({ type: 'COURSE_UPDATED' });
         return res.status(201).json({ message: 'Kursus berjaya ditambah!', data });
     } catch (error) {
@@ -337,6 +437,7 @@ app.put('/api/kursus/:id', async (req, res) => {
         const { error } = await supabase.from('courses').update(updateData).eq('id', id);
         if (error) return res.status(500).json({ error: error.message });
 
+        invalidateCoursesCache();
         broadcastEvent({ type: 'COURSE_UPDATED' });
         return res.status(200).json({ message: 'Kursus berjaya dikemas kini!' });
     } catch (error) {
@@ -354,6 +455,7 @@ app.delete('/api/kursus/:id', async (req, res) => {
 
         if (error) return res.status(500).json({ error: error.message });
 
+        invalidateCoursesCache();
         broadcastEvent({ type: 'COURSE_UPDATED' });
         return res.status(200).json({ message: 'Kursus berjaya dipadam!' });
     } catch (error) {
@@ -684,7 +786,7 @@ app.delete('/api/admin/applications/:id', async (req, res) => {
 });
 
 // =========================================================================
-// 6.1 API ADMIN DASHBOARD: SIMPAN & DAPATKAN REKOD MODUL + KERTAS PERAKUAN (SUPABASE)
+// 6.1 API ADMIN DASHBOARD: SIMPAN & DAPATKAN REKOD MODUL + KERTAS PERAKUAN
 // =========================================================================
 app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
     try {
@@ -725,7 +827,6 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
                 updated_at: new Date().toISOString()
             };
 
-            // Simpan dalam memori pelayan sebagai fallback
             const memIdx = memoryKertasPerakuanList.findIndex(x => x.rekod_id === dbRecord.rekod_id);
             if (memIdx >= 0) memoryKertasPerakuanList[memIdx] = dbRecord;
             else memoryKertasPerakuanList.unshift(dbRecord);
@@ -764,7 +865,6 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
     }
 });
 
-// Dapatkan senarai SEMUA Kertas Perakuan dari Supabase (untuk Folder & Senarai Semakan)
 app.get('/api/admin/kertas-perakuan/all', async (req, res) => {
     try {
         const supabase = getSupabase();
@@ -784,7 +884,6 @@ app.get('/api/admin/kertas-perakuan/all', async (req, res) => {
     }
 });
 
-// Padam rekod Kertas Perakuan dari Supabase
 app.delete('/api/admin/kertas-perakuan/:rekodId', async (req, res) => {
     try {
         const { rekodId } = req.params;

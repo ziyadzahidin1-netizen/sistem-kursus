@@ -827,9 +827,10 @@
                             <div class="form-card">
                                 <div class="form-card-header"><i class="fa-solid fa-users"></i> PENYELIA</div>
                                 <div class="form-card-body">
-                                    <div class="form-grid-2">
+                                    <div class="form-grid-3">
                                         <div class="form-group"><label>Nama</label><input type="text" id="srvPenyeliaNama" class="form-control" value=""></div>
                                         <div class="form-group"><label>Jawatan</label><input type="text" id="srvPenyeliaJawatan" class="form-control" value=""></div>
+                                        <div class="form-group"><label>Emel Penyelia</label><input type="email" id="srvPenyeliaEmel" class="form-control" value=""></div>
                                     </div>
                                     <button type="submit" class="btn-blue-submit" style="margin-top: 15px;"><i class="fa-solid fa-floppy-disk"></i> KEMASKINI MAKLUMAT PERKHIDMATAN KESELURUHAN</button>
                                 </div>
@@ -1268,6 +1269,7 @@
             document.getElementById('srvNegeri').value = currentUser.srv_negeri || '';
             document.getElementById('srvPenyeliaNama').value = currentUser.penyelia_nama || currentUser.penyeliaNama || '';
             document.getElementById('srvPenyeliaJawatan').value = currentUser.penyelia_jawatan || currentUser.penyeliaJawatan || '';
+            document.getElementById('srvPenyeliaEmel').value = currentUser.penyelia_emel || currentUser.penyeliaEmel || '';
 
             // 3. Maklumat Waris
             document.getElementById('emgNama').value = currentUser.kecemasan_nama || '';
@@ -1362,7 +1364,8 @@
                 bandar: document.getElementById('srvBandar').value,
                 negeri: document.getElementById('srvNegeri').value,
                 penyeliaNama: document.getElementById('srvPenyeliaNama').value,
-                penyeliaJawatan: document.getElementById('srvPenyeliaJawatan').value
+                penyeliaJawatan: document.getElementById('srvPenyeliaJawatan').value,
+                penyeliaEmel: document.getElementById('srvPenyeliaEmel').value
             };
 
             try {
@@ -1392,7 +1395,8 @@
                             srv_bandar: servicePayload.bandar,
                             srv_negeri: servicePayload.negeri,
                             penyelia_nama: servicePayload.penyeliaNama,
-                            penyelia_jawatan: servicePayload.penyeliaJawatan
+                            penyelia_jawatan: servicePayload.penyeliaJawatan,
+                            penyelia_emel: servicePayload.penyeliaEmel
                         });
                         sessionStorage.setItem('user', JSON.stringify(currentUser));
                         localStorage.setItem('user', JSON.stringify(currentUser));

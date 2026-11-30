@@ -8,13 +8,19 @@
     <!-- Pautan ke Fail CSS Asing -->
     <link rel="stylesheet" href="style.css">
     
-    <!-- Google Fonts: Plus Jakarta Sans & Open Sans -->
+    <!-- Google Fonts: Dimuatkan tanpa menyekat paparan halaman (Non-Render-Blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    </noscript>
 
-    <!-- FontAwesome untuk Ikon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FontAwesome: Dimuatkan secara asynchronous -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </noscript>
     
     <style>
         /* ASAS FONT KORPORAT NIPIS */
@@ -271,7 +277,7 @@
             letter-spacing: 0.5px;
         }
 
-        /* SUSUNAN GRID TEPAT 3 KAD SEBARIS (SCROLL KE BAWAH) */
+        /* SUSUNAN GRID TEPAT 3 KAD SEBARIS */
         .carousel-wrapper-container {
             position: relative;
             width: 100%;
@@ -302,6 +308,8 @@
             overflow: hidden;
             box-sizing: border-box;
             margin: 0;
+            content-visibility: auto;
+            contain-intrinsic-size: 460px;
         }
 
         .card-ad-image-box {
@@ -320,6 +328,7 @@
             height: 100%;
             object-fit: contain;
             padding: 20px;
+            transition: opacity 0.3s ease;
         }
 
         .card-ad-content {
@@ -438,6 +447,39 @@
         .btn-card-ad-info:hover {
             background-color: #e2e8f0 !important;
             color: #0f172a !important;
+        }
+
+        /* SKELETON LOADING ANIMATION (SUPAYA PAPARAN KELIHATAN PANTAS) */
+        .skeleton-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            height: 440px;
+            display: flex;
+            flex-direction: column;
+        }
+        .skeleton-img {
+            height: 240px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.2s infinite;
+        }
+        .skeleton-body {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .skeleton-line {
+            height: 14px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
         /* Responsif untuk Tablet (2 kad sebaris) */
@@ -579,7 +621,7 @@
         function setupNavbar() {
             const navContainer = document.getElementById('user-nav-container');
             if (currentUser && navContainer) {
-                const userPhoto = currentUser.gambar || 'https://via.placeholder.com/150';
+                const userPhoto = currentUser.gambar || 'logo.png';
                 const userName = currentUser.nama || 'Pengguna';
 
                 const adminMenuOption = currentUser.role === 'admin' 
@@ -589,7 +631,7 @@
                 navContainer.innerHTML = `
                     <div class="user-dropdown-container">
                         <button id="userMenuBtn" onclick="toggleUserDropdown()" class="user-dropdown-btn">
-                            <img src="${userPhoto}" alt="Avatar" class="user-avatar-small" id="navUserAvatar">
+                            <img src="${userPhoto}" alt="Avatar" class="user-avatar-small" id="navUserAvatar" onerror="this.src='logo.png'">
                             <span>${userName}</span>
                             <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem;"></i>
                         </button>
@@ -665,13 +707,32 @@
             return false;
         }
 
+        function showSkeletonLoader() {
+            const wrapper = document.getElementById('dynamic-courses-wrapper');
+            let skeletons = '';
+            for (let i = 0; i < 6; i++) {
+                skeletons += `
+                    <div class="skeleton-card">
+                        <div class="skeleton-img"></div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line" style="width: 75%; height: 20px;"></div>
+                            <div class="skeleton-line" style="width: 90%;"></div>
+                            <div class="skeleton-line" style="width: 60%; margin-top: 10px;"></div>
+                            <div class="skeleton-line" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            wrapper.innerHTML = skeletons;
+        }
+
         function buildCoursesHtml(customCourses) {
             const wrapper = document.getElementById('dynamic-courses-wrapper');
             const urlParams = new URLSearchParams(window.location.search);
             const keywordParam = urlParams.get('keyword')?.toLowerCase().trim();
             const bidangParam = urlParams.get('bidang')?.toUpperCase().trim();
 
-            let filteredCourses = customCourses || [];
+            let filteredCourses = Array.isArray(customCourses) ? customCourses : [];
 
             if (keywordParam || bidangParam) {
                 filteredCourses = filteredCourses.filter(item => {
@@ -696,12 +757,15 @@
             }
 
             const cardsHtml = filteredCourses.map((item) => {
-                const img = item.gambar_url || 'logo.png';
+                const idVal = item.id || '';
+                // Guna gambar dari cache sesi jika ada, jika tiada guna logo.png sementara gambar sebenar dimuat turun
+                const cachedImg = idVal ? sessionStorage.getItem(`img_${idVal}`) : null;
+                const img = cachedImg || item.gambar_url || 'logo.png';
+                
                 const tarikhVal = item.tarikh || '-';
                 const tempatVal = item.tempat || '-';
                 const masaVal = item.masa || 'Akan dimaklumkan kelak';
                 const descVal = item.penerangan || '-';
-                const idVal = item.id || '';
 
                 const closed = isCourseClosed(item);
                 const parsedCloseDate = parseMalayOrIsoDate(item.tarikh_tutup);
@@ -724,7 +788,7 @@
                     <div class="card-ad-style">
                         <span class="badge-new" style="${closed ? 'background-color: #dc2626;' : ''}">${closed ? 'DITUTUP' : 'TERKINI'}</span>
                         <div class="card-ad-image-box">
-                            <img src="${img}" alt="${item.tajuk}" loading="lazy" decoding="async">
+                            <img id="course-img-${idVal}" src="${img}" alt="${item.tajuk}" loading="lazy" decoding="async" onerror="this.src='logo.png'">
                         </div>
                         <div class="card-ad-content">
                             <div class="card-ad-title">"${item.tajuk}"</div>
@@ -758,44 +822,91 @@
             wrapper.innerHTML = cardsHtml.join('');
         }
 
-        async function renderAdminCoursesOnly() {
-            const wrapper = document.getElementById('dynamic-courses-wrapper');
-            const cachedCourses = sessionStorage.getItem('cached_courses');
+        // MUAT GAMBAR KURSUS SECARA ASYNCHRONOUS DI LATAR BELAKANG
+        async function loadCourseImagesAsync(courses) {
+            if (!Array.isArray(courses)) return;
 
-            // 1. Paparkan data cache serta-merta jika wujud
+            courses.forEach(async (item) => {
+                if (!item.id) return;
+                const imgEl = document.getElementById(`course-img-${item.id}`);
+                if (!imgEl) return;
+
+                // Jika sudah ada dalam cache sesi, terus guna
+                const cachedImg = sessionStorage.getItem(`img_${item.id}`);
+                if (cachedImg) {
+                    imgEl.src = cachedImg;
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`/api/kursus/${encodeURIComponent(item.id)}/gambar`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.gambar_url && data.gambar_url !== 'logo.png') {
+                            imgEl.src = data.gambar_url;
+                            try {
+                                sessionStorage.setItem(`img_${item.id}`, data.gambar_url);
+                            } catch (e) {
+                                // Abaikan jika storan sesi penuh
+                            }
+                        }
+                    }
+                } catch (e) {
+                    // Kekalkan logo.png jika gagal
+                }
+            });
+        }
+
+        function saveLightweightCache(courses) {
+            try {
+                const lightCourses = courses.map(c => ({
+                    ...c,
+                    gambar_url: (c.gambar_url && c.gambar_url.length > 2000) ? 'logo.png' : c.gambar_url
+                }));
+                sessionStorage.setItem('cached_courses_light', JSON.stringify(lightCourses));
+            } catch (e) {
+                // Abaikan jika storan penuh
+            }
+        }
+
+        async function renderAdminCoursesOnly() {
+            const cachedCourses = sessionStorage.getItem('cached_courses_light');
+
+            // 1. Paparkan data cache serta-merta tanpa menunggu pelayan
             if (cachedCourses) {
                 try {
-                    buildCoursesHtml(JSON.parse(cachedCourses));
-                } catch (e) {}
+                    const parsedCache = JSON.parse(cachedCourses);
+                    buildCoursesHtml(parsedCache);
+                    loadCourseImagesAsync(parsedCache);
+                } catch (e) {
+                    showSkeletonLoader();
+                }
             } else {
-                wrapper.innerHTML = `
-                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">
-                        <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 10px;"></i>
-                        <p>Memuatkan senarai kursus...</p>
-                    </div>
-                `;
+                showSkeletonLoader();
             }
 
-            // 2. Tarik data terkini dari pelayan
+            // 2. Tarik data terkini menggunakan ?mode=fast (Teks sahaja, sangat ringan!)
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
+
             try {
-                const response = await fetch('/api/kursus');
+                const response = await fetch('/api/kursus?mode=fast', {
+                    signal: controller.signal,
+                    headers: { 'Accept': 'application/json' }
+                });
+                clearTimeout(timeoutId);
+
                 if (response.ok) {
                     const freshCourses = await response.json();
-                    const freshString = JSON.stringify(freshCourses);
-                    
-                    if (freshString !== cachedCourses) {
-                        try {
-                            sessionStorage.setItem('cached_courses', freshString);
-                        } catch (quotaErr) {
-                            // Abaikan jika saiz melebihi had sessionStorage
-                        }
-                        buildCoursesHtml(freshCourses);
-                    }
+                    saveLightweightCache(freshCourses);
+                    buildCoursesHtml(freshCourses);
+                    loadCourseImagesAsync(freshCourses); // Muat turun gambar secara selari
                 } else if (!cachedCourses) {
                     const fallback = JSON.parse(localStorage.getItem('custom_courses')) || [];
                     buildCoursesHtml(fallback);
                 }
             } catch (e) {
+                clearTimeout(timeoutId);
                 if (!cachedCourses) {
                     const fallback = JSON.parse(localStorage.getItem('custom_courses')) || [];
                     buildCoursesHtml(fallback);
@@ -805,7 +916,7 @@
 
         window.addEventListener('storage', (e) => {
             if (e.key === 'custom_courses') {
-                sessionStorage.removeItem('cached_courses');
+                sessionStorage.removeItem('cached_courses_light');
                 renderAdminCoursesOnly();
             }
         });

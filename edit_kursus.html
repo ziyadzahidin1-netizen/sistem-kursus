@@ -612,17 +612,40 @@
         }
 
         async function loadAllCourses() {
+            const container = document.getElementById('all-courses-container');
+            container.innerHTML = `<p style="text-align:center; color:#64748b; width:100%; padding:30px;">Sedang memuatkan senarai kursus...</p>`;
+
+            let apiCourses = [];
             try {
-                const response = await fetch('/api/kursus');
+                // Gunakan mode=fast supaya data teks dimuatkan dengan pantas tanpa timeout gambar Base64
+                const response = await fetch('/api/kursus?mode=fast');
                 if (response.ok) {
-                    allCurrentCourses = await response.json();
+                    apiCourses = await response.json();
                 } else {
-                    allCurrentCourses = [];
+                    console.error('Ralat API /api/kursus:', await response.text());
                 }
             } catch (e) {
                 console.warn('Gagal memuatkan kursus daripada backend:', e);
+            }
+
+            // Semak juga jika terdapat kursus lama dalam localStorage
+            let localCourses = [];
+            try {
+                localCourses = JSON.parse(localStorage.getItem('custom_courses')) || [];
+            } catch (e) {}
+
+            if (Array.isArray(apiCourses) && apiCourses.length > 0) {
+                allCurrentCourses = apiCourses;
+            } else if (Array.isArray(localCourses) && localCourses.length > 0) {
+                allCurrentCourses = localCourses.map((c, idx) => ({
+                    ...c,
+                    _isLocalOnly: true,
+                    _localIndex: idx
+                }));
+            } else {
                 allCurrentCourses = [];
             }
+
             document.getElementById('total-courses-count').textContent = allCurrentCourses.length;
             renderAllCourses(allCurrentCourses);
         }
@@ -637,15 +660,17 @@
             }
 
             coursesList.forEach((item, idx) => {
-                const courseImg = item.gambar_url || 'logo.png';
+                const cachedImg = item.id ? sessionStorage.getItem(`img_${item.id}`) : null;
+                const courseImg = cachedImg || item.gambar_url || 'logo.png';
                 const descText = item.penerangan || '-';
+                const localTag = item._isLocalOnly ? ' &bull; REKOD LAMA (LOCAL)' : '';
 
                 const card = document.createElement('div');
                 card.className = 'card';
                 card.innerHTML = `
                     <div class="card-img-wrapper">
-                        <span class="badge-nus">#${idx + 1} &bull; ${item.bidang || 'UMUM'}</span>
-                        <img src="${courseImg}" alt="${item.tajuk}">
+                        <span class="badge-nus">#${idx + 1} &bull; ${item.bidang || 'UMUM'}${localTag}</span>
+                        <img src="${courseImg}" alt="${item.tajuk}" onerror="this.src='logo.png'">
                     </div>
                     <div class="card-body-nus">
                         <div>
@@ -665,8 +690,25 @@
                 `;
 
                 card.querySelector('.btn-card-edit').addEventListener('click', () => triggerEditCourse(item));
-                card.querySelector('.btn-card-delete').addEventListener('click', () => handleDeleteCourse(item.id));
+                card.querySelector('.btn-card-delete').addEventListener('click', () => handleDeleteCourse(item));
                 container.appendChild(card);
+
+                // Muat turun gambar kursus dari endpoint khusus secara asynchronous
+                if (item.id && !cachedImg && (!item.gambar_url || item.gambar_url === 'logo.png')) {
+                    fetch(`/api/kursus/${encodeURIComponent(item.id)}/gambar`)
+                        .then(r => r.ok ? r.json() : null)
+                        .then(data => {
+                            if (data && data.gambar_url && data.gambar_url !== 'logo.png') {
+                                const imgEl = card.querySelector('img');
+                                if (imgEl) imgEl.src = data.gambar_url;
+                                item.gambar_url = data.gambar_url;
+                                try {
+                                    sessionStorage.setItem(`img_${item.id}`, data.gambar_url);
+                                } catch (e) {}
+                            }
+                        })
+                        .catch(() => {});
+                }
             });
         }
 
@@ -723,7 +765,7 @@
 
             try {
                 const method = id ? 'PUT' : 'POST';
-                const url = id ? `/api/kursus/${id}` : '/api/kursus';
+                const url = id ? `/api/kursus/${encodeURIComponent(id)}` : '/api/kursus';
                 const res = await fetch(url, {
                     method: method,
                     headers: { 'Content-Type': 'application/json' },
@@ -731,6 +773,8 @@
                 });
 
                 if (res.ok) {
+                    if (id) sessionStorage.removeItem(`img_${id}`);
+                    sessionStorage.removeItem('cached_courses_light');
                     alert(id ? 'Kursus berjaya dikemas kini di pangkalan data!' : 'Kursus baharu berjaya ditambah ke pangkalan data!');
                     resetEditorForm();
                     loadAllCourses();
@@ -743,45 +787,83 @@
             }
         }
 
-        function triggerEditCourse(item) {
-            document.getElementById('editor-course-id').value = item.id || '';
-            document.getElementById('editor-tajuk').value = item.tajuk || '';
-            document.getElementById('editor-bidang').value = item.bidang || 'PEMBANGUNAN DIRI DAN SAHSIAH';
-            document.getElementById('editor-tarikh').value = item.tarikh || '';
-            document.getElementById('editor-tarikh-mula').value = item.tarikh_mula || '';
-            document.getElementById('editor-tarikh-tamat').value = item.tarikh_tamat || '';
-            document.getElementById('editor-masa').value = item.masa || '';
-            document.getElementById('editor-tempat').value = item.tempat || '';
-            document.getElementById('editor-penerangan').value = item.penerangan || '';
-            document.getElementById('editor-objektif').value = item.objektif || '';
-            document.getElementById('editor-penyelaras-nama').value = item.penyelaras_nama || '';
-            document.getElementById('editor-penyelaras-emel').value = item.penyelaras_emel || '';
-            document.getElementById('editor-penyelaras-telefon').value = item.penyelaras_telefon || '';
-            document.getElementById('editor-gambar-url').value = item.gambar_url || '';
+        async function triggerEditCourse(item) {
+            let fullItem = item;
 
-            if (item.gambar_url) {
-                const preview = document.getElementById('img-preview');
-                preview.src = item.gambar_url;
-                preview.style.display = 'block';
+            // Jika kursus datang dari server, dapatkan medan penuh (seperti objektif & penyelaras)
+            if (item.id && !item._isLocalOnly) {
+                try {
+                    const res = await fetch('/api/kursus');
+                    if (res.ok) {
+                        const allFull = await res.json();
+                        const found = allFull.find(c => String(c.id) === String(item.id));
+                        if (found) fullItem = found;
+                    }
+                } catch (e) {
+                    console.warn('Gagal mendapatkan butiran penuh kursus:', e);
+                }
             }
 
-            document.getElementById('btn-save-editor').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Kemas Kini Kursus';
+            document.getElementById('editor-course-id').value = (!fullItem._isLocalOnly && fullItem.id) ? fullItem.id : '';
+            document.getElementById('editor-tajuk').value = fullItem.tajuk || '';
+            document.getElementById('editor-bidang').value = fullItem.bidang || 'PEMBANGUNAN DIRI DAN SAHSIAH';
+            document.getElementById('editor-tarikh').value = fullItem.tarikh || '';
+            document.getElementById('editor-tarikh-mula').value = fullItem.tarikh_mula || '';
+            document.getElementById('editor-tarikh-tamat').value = fullItem.tarikh_tamat || '';
+            document.getElementById('editor-masa').value = fullItem.masa || '';
+            document.getElementById('editor-tempat').value = fullItem.tempat || '';
+            document.getElementById('editor-penerangan').value = fullItem.penerangan || '';
+            document.getElementById('editor-objektif').value = fullItem.objektif || '';
+            document.getElementById('editor-penyelaras-nama').value = fullItem.penyelaras_nama || '';
+            document.getElementById('editor-penyelaras-emel').value = fullItem.penyelaras_emel || '';
+            document.getElementById('editor-penyelaras-telefon').value = fullItem.penyelaras_telefon || '';
+            document.getElementById('editor-gambar-url').value = fullItem.gambar_url || '';
+
+            if (fullItem.gambar_url && fullItem.gambar_url !== 'logo.png') {
+                const preview = document.getElementById('img-preview');
+                preview.src = fullItem.gambar_url;
+                preview.style.display = 'block';
+            } else {
+                document.getElementById('img-preview').style.display = 'none';
+            }
+
+            base64ImageString = "";
+            document.getElementById('btn-save-editor').innerHTML = fullItem._isLocalOnly
+                ? '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Migrasi ke Pangkalan Data'
+                : '<i class="fa-solid fa-pen-to-square"></i> Kemas Kini Kursus';
             document.getElementById('admin-editor-section').scrollIntoView({ behavior: 'smooth' });
         }
 
-        async function handleDeleteCourse(id) {
+        async function handleDeleteCourse(item) {
             if (!confirm('Adakah anda pasti mahu memadam kursus ini?')) return;
-            if (id) {
+
+            if (item._isLocalOnly) {
                 try {
-                    const res = await fetch(`/api/kursus/${id}`, { method: 'DELETE' });
+                    const localCourses = JSON.parse(localStorage.getItem('custom_courses')) || [];
+                    localCourses.splice(item._localIndex, 1);
+                    localStorage.setItem('custom_courses', JSON.stringify(localCourses));
+                    alert('Kursus berjaya dipadam daripada storan tempatan!');
+                    loadAllCourses();
+                } catch (e) {
+                    alert('Gagal memadam kursus dari storan tempatan.');
+                }
+                return;
+            }
+
+            if (item.id) {
+                try {
+                    const res = await fetch(`/api/kursus/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
                     if (res.ok) {
+                        sessionStorage.removeItem(`img_${item.id}`);
+                        sessionStorage.removeItem('cached_courses_light');
                         alert('Kursus berjaya dipadam daripada pangkalan data!');
                         loadAllCourses();
                     } else {
-                        alert('Gagal memadam kursus dari server.');
+                        const errData = await res.json();
+                        alert('Gagal memadam kursus dari server: ' + (errData.error || 'Ralat tidak diketahui'));
                     }
                 } catch (e) {
-                    console.warn('Gagal memadam dari server API:', e);
+                    alert('Ralat sambungan semasa memadam kursus: ' + e.message);
                 }
             }
         }
@@ -796,3 +878,4 @@
     </script>
 </body>
 </html>
+```[cite: 1, 3, 5]
