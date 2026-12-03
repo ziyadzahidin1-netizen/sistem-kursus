@@ -21,7 +21,7 @@
            TUKAR GAMBAR BACKGROUND HOME ANDA DI SINI (1 TEMPAT SAHAJA)
            ========================================================= */
         :root {
-            --hero-bg-image: url('blue.jpg');
+            --hero-bg-image: url('Mosti.jpg');
         }
 
         body, button, input, select, textarea {
@@ -274,7 +274,7 @@
         }
 
         /* =========================================================
-           HERO CAROUSEL SECTION
+           HERO CAROUSEL SECTION (DILARASKAN KE SEBELAH KIRI)
            ========================================================= */
         .kpt-hero-wrapper {
             background-color: #ffffff;
@@ -311,9 +311,9 @@
             display: flex !important;
             flex-direction: column !important;
             justify-content: center !important;
-            align-items: center !important;
-            text-align: center !important;
-            padding: 40px 90px !important;
+            align-items: flex-start !important;
+            text-align: left !important;
+            padding: 40px 100px !important;
             background-size: cover !important;
             background-position: center center !important;
             background-repeat: no-repeat !important;
@@ -405,7 +405,7 @@
 
         .hero-buttons {
             display: flex;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             gap: 14px;
             flex-wrap: wrap;
@@ -1825,7 +1825,7 @@
                 height: 320px !important;
             }
             .kpt-slide {
-                padding: 20px 42px !important;
+                padding: 20px 45px !important;
             }
             .kpt-slide-logo {
                 height: 40px !important;
@@ -2290,27 +2290,7 @@
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
 
-            <div class="kpt-activities-grid" id="home-sorotan-grid">
-                <a href="sorotan_aktiviti.html" class="kpt-activity-card">
-                    <img src="blue.jpg" alt="Majlis Pelancaran Program Latihan STIE MOSTI">
-                    <div class="kpt-activity-caption">Majlis Pelancaran Program Latihan &amp; Pembangunan Bakat STIE MOSTI</div>
-                </a>
-
-                <a href="sorotan_aktiviti.html" class="kpt-activity-card">
-                    <img src="blue.jpg" alt="Persidangan & Bengkel Inovasi Kebangsaan">
-                    <div class="kpt-activity-caption">Persidangan Teknologi Digital, Kecerdasan Buatan &amp; Inovasi Kebangsaan</div>
-                </a>
-
-                <a href="sorotan_aktiviti.html" class="kpt-activity-card">
-                    <img src="blue.jpg" alt="Sesi Libat Urus Penyelidik & Industri">
-                    <div class="kpt-activity-caption">Sesi Libat Urus Kepakaran Penyelidikan &amp; Kolaborasi Industri</div>
-                </a>
-
-                <a href="sorotan_aktiviti.html" class="kpt-activity-card">
-                    <img src="blue.jpg" alt="Himpunan Peserta Kursus & Latihan Kemahiran">
-                    <div class="kpt-activity-caption">Himpunan Peserta Bengkel Kemahiran &amp; Pemerkasaan Modal Insan</div>
-                </a>
-            </div>
+            <div class="kpt-activities-grid" id="home-sorotan-grid"></div>
 
             <button type="button" class="sorotan-scroll-btn sorotan-scroll-next" onclick="scrollSorotan(1)" title="Scroll Kanan">
                 <i class="fa-solid fa-chevron-right"></i>
@@ -2680,16 +2660,18 @@
                 console.warn('Gagal tarik sorotan aktiviti dari server:', e);
             }
 
-            const defaultCards = [
-                { img: 'blue.jpg', title: 'Majlis Pelancaran Program Latihan & Pembangunan Bakat STIE MOSTI' },
-                { img: 'blue.jpg', title: 'Persidangan Teknologi Digital, Kecerdasan Buatan & Inovasi Kebangsaan' },
-                { img: 'blue.jpg', title: 'Sesi Libat Urus Kepakaran Penyelidikan & Kolaborasi Industri' },
-                { img: 'blue.jpg', title: 'Himpunan Peserta Bengkel Kemahiran & Pemerkasaan Modal Insan' }
-            ];
-
-            let html = '';
             const sorotanList = Array.isArray(savedSorotan) ? savedSorotan : [];
 
+            if (sorotanList.length === 0) {
+                grid.innerHTML = `
+                    <div style="width: 100%; padding: 60px 20px; background: #f8fafc; color: #64748b; text-align: center; font-weight: 300;">
+                        Belum ada sorotan aktiviti dikemas kini buat masa ini.
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
             sorotanList.forEach((item) => {
                 const coverImg = (item.images && item.images.length > 0) ? item.images[0] : 'blue.jpg';
                 const captionTitle = item.kursusTajuk || item.deskripsi || 'Sorotan Aktiviti Kursus MOSTI';
@@ -2700,17 +2682,6 @@
                     </a>
                 `;
             });
-
-            if (sorotanList.length < 4) {
-                for (let i = sorotanList.length; i < 4; i++) {
-                    html += `
-                        <a href="sorotan_aktiviti.html" class="kpt-activity-card">
-                            <img src="${defaultCards[i].img}" alt="${defaultCards[i].title}">
-                            <div class="kpt-activity-caption">${defaultCards[i].title}</div>
-                        </a>
-                    `;
-                }
-            }
 
             grid.innerHTML = html;
         }
@@ -3025,4 +2996,4 @@
     </script>
 </body>
 </html>
-```[cite: 1]
+```[cite: 2]

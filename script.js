@@ -114,6 +114,19 @@ function checkAndUpdateUserNav() {
                     </div>
                 </div>
             `;
+
+            // Muat gambar profil secara berasingan supaya tidak memenuhi kuota Storage
+            if (!user.gambar && user.ic) {
+                fetch(`/api/user/profile/${encodeURIComponent(user.ic)}`)
+                    .then(res => res.ok ? res.json() : null)
+                    .then(profile => {
+                        if (profile && profile.gambar) {
+                            const avatarEl = document.getElementById('navUserAvatar');
+                            if (avatarEl) avatarEl.src = profile.gambar;
+                        }
+                    })
+                    .catch(() => {});
+            }
         } catch(e) {
             console.error('Ralat parse data pengguna:', e);
         }

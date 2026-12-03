@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
-const { createClient } = require('@supabase/supabase-js');
+const { Pool } = require('pg');
 
 // Muat turun .env untuk pembangunan tempatan (Local)
 if (process.env.NODE_ENV !== 'production') {
@@ -28,7 +28,7 @@ app.use(express.static(path.join(__dirname), {
     }
 }));
 
-// Array Simpanan Memori (Fallback jika Supabase tiada/gagal)
+// Array Simpanan Memori (Fallback jika Database tiada/gagal)
 let memoryApplications = [];
 let memoryAdminModules = {};
 let memoryKertasPerakuanList = [];
@@ -49,57 +49,67 @@ function invalidateCoursesCache() {
 }
 
 // =========================================================================
-// SINGLETON SUPABASE CLIENT
+// SAMBUNGAN POSTGRESQL (COOLIFY / HOSTINGER)
 // =========================================================================
-let supabaseInstance = null;
+let poolInstance = null;
 
-function getSupabase() {
-    if (supabaseInstance) return supabaseInstance;
+function getDb() {
+    if (poolInstance) return poolInstance;
 
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_KEY;
-
-    if (!supabaseUrl || !supabaseKey) {
-        console.error("Supabase Error: SUPABASE_URL atau Key tidak ditemui dalam Environment Variables!");
+    const dbUrl = process.env.DATABASE_URL;
+    if (!dbUrl) {
+        console.error("Database Error: DATABASE_URL tidak ditemui dalam Environment Variables!");
         return null;
     }
 
     try {
-        supabaseInstance = createClient(supabaseUrl, supabaseKey, {
-            auth: {
-                persistSession: false,
-                autoRefreshToken: false,
-                detectSessionInUrl: false
-            }
+        poolInstance = new Pool({
+            connectionString: dbUrl,
+            ssl: false
         });
-        return supabaseInstance;
+        return poolInstance;
     } catch (err) {
-        console.error("Supabase Init Error:", err.message);
+        console.error("PostgreSQL Init Error:", err.message);
         return null;
     }
 }
 
-// Helper function untuk menapis lajur yang tidak wujud dengan selamat
-async function filterExistingColumns(supabase, tableName, payload) {
+// Cache senarai kolum jadual supaya tidak perlu query schema berulang kali
+const tableColumnsCache = {};
+
+async function getTableColumns(db, tableName) {
+    if (tableColumnsCache[tableName]) return tableColumnsCache[tableName];
     try {
-        const { data, error } = await supabase.from(tableName).select('id').limit(1);
-        if (error) return payload;
-
-        const { data: sample } = await supabase.from(tableName).select('*').limit(1);
-        if (!sample || sample.length === 0) return payload;
-
-        const existingKeys = Object.keys(sample[0]);
-        const filteredPayload = {};
-        for (const key of Object.keys(payload)) {
-            if (existingKeys.includes(key)) {
-                filteredPayload[key] = payload[key];
-            }
-        }
-        return filteredPayload;
+        const res = await db.query(
+            `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`,
+            [tableName]
+        );
+        const cols = res.rows.map(r => r.column_name);
+        if (cols.length > 0) tableColumnsCache[tableName] = cols;
+        return cols;
     } catch (e) {
-        console.warn("Ralat penapisan lajur:", e.message);
-        return payload;
+        console.warn("Ralat semak kolum:", e.message);
+        return [];
     }
+}
+
+// Helper function untuk menapis lajur yang tidak wujud dengan selamat
+async function filterExistingColumns(db, tableName, payload) {
+    const existingKeys = await getTableColumns(db, tableName);
+    if (!existingKeys || existingKeys.length === 0) return payload;
+
+    const filteredPayload = {};
+    for (const key of Object.keys(payload)) {
+        if (existingKeys.includes(key)) {
+            filteredPayload[key] = payload[key];
+        }
+    }
+    return filteredPayload;
+}
+
+// Helper keselamatan untuk nama jadual
+function sanitizeIdentifier(name) {
+    return String(name).replace(/[^a-zA-Z0-9_]/g, '');
 }
 
 // Helper parse tarikh di backend
@@ -158,22 +168,31 @@ function broadcastEvent(data) {
 }
 
 // 1. ROUTE UJIAN HEALTH CHECK
-app.get('/api/health', (req, res) => {
-    return res.status(200).json({ status: 'ok', message: 'API Backend Beroperasi!' });
+app.get('/api/health', async (req, res) => {
+    const db = getDb();
+    let dbConnected = false;
+    if (db) {
+        try {
+            await db.query('SELECT 1');
+            dbConnected = true;
+        } catch (e) {
+            dbConnected = false;
+        }
+    }
+    return res.status(200).json({
+        status: 'ok',
+        database: dbConnected ? 'PostgreSQL Connected' : 'Disconnected',
+        message: 'API Backend Beroperasi!'
+    });
 });
 
 // 1.1 API STATISTIK UTAMA (JUMLAH PESERTA)
 app.get('/api/stats', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (supabase) {
-            const { count, error } = await supabase
-                .from('applications')
-                .select('*', { count: 'exact', head: true });
-
-            if (!error && count !== null) {
-                return res.status(200).json({ totalPeserta: count });
-            }
+        const db = getDb();
+        if (db) {
+            const result = await db.query('SELECT COUNT(*)::int AS total FROM applications');
+            return res.status(200).json({ totalPeserta: result.rows[0].total });
         }
         return res.status(200).json({ totalPeserta: memoryApplications.length });
     } catch (error) {
@@ -184,13 +203,13 @@ app.get('/api/stats', async (req, res) => {
 // 2. API REGISTER
 app.post('/api/register', async function(req, res) {
     try {
-        const supabase = getSupabase();
-        if (!supabase) {
-            return res.status(500).json({ error: 'Tetapan Supabase (URL/Key) belum lengkap.' });
+        const db = getDb();
+        if (!db) {
+            return res.status(500).json({ error: 'Tetapan DATABASE_URL belum lengkap.' });
         }
 
         const { nama, ic, email, password, role, adminKey } = req.body || {};
-        
+
         if (!nama || !ic || !email) {
             return res.status(400).json({ error: 'Sila lengkapkan nama, No. MyKad, dan e-mel!' });
         }
@@ -211,37 +230,23 @@ app.post('/api/register', async function(req, res) {
         const icString = String(ic).trim();
         const emailString = String(email).trim().toLowerCase();
 
-        const { data: existingUser, error: selectError } = await supabase
-            .from('users')
-            .select('id, email, ic')
-            .or(`email.eq.${emailString},ic.eq.${icString}`)
-            .maybeSingle();
+        const existingRes = await db.query(
+            'SELECT id, email, ic FROM users WHERE LOWER(email) = $1 OR ic = $2 LIMIT 1',
+            [emailString, icString]
+        );
 
-        if (selectError) {
-            return res.status(500).json({ error: 'Ralat Supabase: ' + selectError.message });
-        }
-
-        if (existingUser) {
+        if (existingRes.rows.length > 0) {
             return res.status(400).json({ error: 'E-mel atau No. MyKad telah berdaftar!' });
         }
 
-        const hashedPassword = (userRole === 'admin') 
-            ? 'ADMIN_NO_PASS' 
+        const hashedPassword = (userRole === 'admin')
+            ? 'ADMIN_NO_PASS'
             : await bcrypt.hash(password, 10);
 
-        const { error: insertError } = await supabase
-            .from('users')
-            .insert([{ 
-                nama: nama.trim(), 
-                ic: icString, 
-                email: emailString, 
-                password: hashedPassword,
-                role: userRole
-            }]);
-
-        if (insertError) {
-            return res.status(500).json({ error: 'Gagal mendaftar: ' + insertError.message });
-        }
+        await db.query(
+            'INSERT INTO users (nama, ic, email, password, role) VALUES ($1, $2, $3, $4, $5)',
+            [nama.trim(), icString, emailString, hashedPassword, userRole]
+        );
 
         return res.status(201).json({ message: 'Pendaftaran berjaya! Anda boleh log masuk sekarang.' });
     } catch (error) {
@@ -252,9 +257,9 @@ app.post('/api/register', async function(req, res) {
 // 3. API LOGIN
 app.post('/api/login', async function(req, res) {
     try {
-        const supabase = getSupabase();
-        if (!supabase) {
-            return res.status(500).json({ error: 'Tetapan Supabase (URL/Key) tidak dijumpai.' });
+        const db = getDb();
+        if (!db) {
+            return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
         }
 
         const { role, emailOrIc, password, secretKey } = req.body || {};
@@ -265,16 +270,12 @@ app.post('/api/login', async function(req, res) {
         const userRole = role === 'admin' ? 'admin' : 'user';
         const inputSearch = String(emailOrIc).trim().toLowerCase();
 
-        const { data: user, error: userError } = await supabase
-            .from('users')
-            .select('*')
-            .or(`email.eq.${inputSearch},ic.eq.${inputSearch}`)
-            .maybeSingle();
+        const userRes = await db.query(
+            'SELECT * FROM users WHERE LOWER(email) = $1 OR LOWER(ic) = $1 LIMIT 1',
+            [inputSearch]
+        );
 
-        if (userError) {
-            return res.status(500).json({ error: 'Ralat Pangkalan Data Supabase: ' + userError.message });
-        }
-
+        const user = userRes.rows[0];
         if (!user) {
             return res.status(400).json({ error: 'Pengguna tidak dijumpai.' });
         }
@@ -299,7 +300,7 @@ app.post('/api/login', async function(req, res) {
             }
         }
 
-        const { password: _, ...safeUser } = user;
+        const { password: _, gambar: __, ...safeUser } = user;
         safeUser.role = user.role || 'user';
 
         return res.status(200).json({
@@ -319,28 +320,28 @@ app.get('/api/kursus', async (req, res) => {
         const isFastMode = req.query.mode === 'fast';
         const now = Date.now();
 
-        // Jika mode pantas & cache sedia ada, terus balas < 5ms
         if (isFastMode && cachedCoursesLight && (now - cachedCoursesTimestamp) < COURSES_CACHE_TTL) {
             res.setHeader('Cache-Control', 'public, max-age=60');
             return res.status(200).json(cachedCoursesLight);
         }
 
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         if (isFastMode) {
-            // HANYA PILIH MEDAN TEKS (TANPA gambar_url BASE64 YANG BERAT!)
-            const { data, error } = await supabase
-                .from('courses')
-                .select('id, tajuk, tarikh, tarikh_tutup, tempat, penerangan, bidang, masa, created_at')
-                .order('created_at', { ascending: false });
+            try {
+                const result = await db.query(
+                    'SELECT id, tajuk, tarikh, tarikh_tutup, tempat, penerangan, bidang, masa, created_at FROM courses ORDER BY created_at DESC'
+                );
+                const lightList = result.rows.map(item => ({ ...item, has_image: true }));
+                cachedCoursesLight = lightList;
+                cachedCoursesTimestamp = now;
 
-            if (error) {
-                // Fallback jika salah satu kolum tidak wujud
-                const fallbackRes = await supabase.from('courses').select('*').order('created_at', { ascending: false });
-                if (fallbackRes.error) return res.status(500).json({ error: fallbackRes.error.message });
-                
-                const stripped = (fallbackRes.data || []).map(c => {
+                res.setHeader('Cache-Control', 'public, max-age=60');
+                return res.status(200).json(lightList);
+            } catch (err) {
+                const fallbackRes = await db.query('SELECT * FROM courses ORDER BY created_at DESC');
+                const stripped = fallbackRes.rows.map(c => {
                     if (c.gambar_url) cachedCoursesImages[c.id] = c.gambar_url;
                     const { gambar_url, objektif, ...rest } = c;
                     return { ...rest, has_image: Boolean(gambar_url) };
@@ -349,20 +350,10 @@ app.get('/api/kursus', async (req, res) => {
                 cachedCoursesTimestamp = now;
                 return res.status(200).json(stripped);
             }
-
-            const lightList = (data || []).map(item => ({ ...item, has_image: true }));
-            cachedCoursesLight = lightList;
-            cachedCoursesTimestamp = now;
-
-            res.setHeader('Cache-Control', 'public, max-age=60');
-            return res.status(200).json(lightList);
         }
 
-        // Panggilan penuh biasa (untuk halaman maklumat lanjut / admin)
-        const { data, error } = await supabase.from('courses').select('*').order('created_at', { ascending: false });
-        if (error) return res.status(500).json({ error: error.message });
-
-        return res.status(200).json(data || []);
+        const result = await db.query('SELECT * FROM courses ORDER BY created_at DESC');
+        return res.status(200).json(result.rows || []);
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
     }
@@ -378,16 +369,13 @@ app.get('/api/kursus/:id/gambar', async (req, res) => {
             return res.status(200).json({ gambar_url: cachedCoursesImages[id] });
         }
 
-        const supabase = getSupabase();
-        if (!supabase) return res.status(200).json({ gambar_url: 'logo.png' });
+        const db = getDb();
+        if (!db) return res.status(200).json({ gambar_url: 'logo.png' });
 
-        const { data, error } = await supabase
-            .from('courses')
-            .select('gambar_url')
-            .eq('id', id)
-            .maybeSingle();
+        const result = await db.query('SELECT gambar_url FROM courses WHERE id = $1 LIMIT 1', [id]);
+        const row = result.rows[0];
 
-        const imgUrl = (!error && data && data.gambar_url) ? data.gambar_url : 'logo.png';
+        const imgUrl = (row && row.gambar_url) ? row.gambar_url : 'logo.png';
         cachedCoursesImages[id] = imgUrl;
 
         res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -399,8 +387,8 @@ app.get('/api/kursus/:id/gambar', async (req, res) => {
 
 app.post('/api/kursus', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { tajuk, tarikh, tarikh_tutup, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon } = req.body || {};
         if (!tajuk || !tarikh || !tempat || !penerangan) {
@@ -408,15 +396,20 @@ app.post('/api/kursus', async (req, res) => {
         }
 
         const rawData = { tajuk, tarikh, tarikh_tutup: tarikh_tutup || null, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon };
-        const safePayload = await filterExistingColumns(supabase, 'courses', rawData);
-        if (tarikh_tutup) safePayload.tarikh_tutup = tarikh_tutup;
+        const safePayload = await filterExistingColumns(db, 'courses', rawData);
 
-        const { data, error } = await supabase.from('courses').insert([safePayload]);
-        if (error) return res.status(500).json({ error: error.message });
+        const keys = Object.keys(safePayload);
+        const values = Object.values(safePayload);
+        const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+
+        const result = await db.query(
+            `INSERT INTO courses (${keys.join(', ')}) VALUES (${placeholders}) RETURNING *`,
+            values
+        );
 
         invalidateCoursesCache();
         broadcastEvent({ type: 'COURSE_UPDATED' });
-        return res.status(201).json({ message: 'Kursus berjaya ditambah!', data });
+        return res.status(201).json({ message: 'Kursus berjaya ditambah!', data: result.rows });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
     }
@@ -424,18 +417,23 @@ app.post('/api/kursus', async (req, res) => {
 
 app.put('/api/kursus/:id', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { id } = req.params;
         const { tajuk, tarikh, tarikh_tutup, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon } = req.body || {};
 
         const rawData = { tajuk, tarikh, tarikh_tutup: tarikh_tutup || null, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon };
-        const updateData = await filterExistingColumns(supabase, 'courses', rawData);
-        updateData.tarikh_tutup = tarikh_tutup || null;
+        const updateData = await filterExistingColumns(db, 'courses', rawData);
 
-        const { error } = await supabase.from('courses').update(updateData).eq('id', id);
-        if (error) return res.status(500).json({ error: error.message });
+        const keys = Object.keys(updateData);
+        const values = Object.values(updateData);
+        const setClause = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
+
+        await db.query(
+            `UPDATE courses SET ${setClause} WHERE id = $${keys.length + 1}`,
+            [...values, id]
+        );
 
         invalidateCoursesCache();
         broadcastEvent({ type: 'COURSE_UPDATED' });
@@ -447,13 +445,11 @@ app.put('/api/kursus/:id', async (req, res) => {
 
 app.delete('/api/kursus/:id', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { id } = req.params;
-        const { error } = await supabase.from('courses').delete().eq('id', id);
-
-        if (error) return res.status(500).json({ error: error.message });
+        await db.query('DELETE FROM courses WHERE id = $1', [id]);
 
         invalidateCoursesCache();
         broadcastEvent({ type: 'COURSE_UPDATED' });
@@ -464,29 +460,23 @@ app.delete('/api/kursus/:id', async (req, res) => {
 });
 
 // =========================================================================
-// 4.1 API PENGURUSAN SOROTAN AKTIVITI (SUPABASE)
+// 4.1 API PENGURUSAN SOROTAN AKTIVITI
 // =========================================================================
 app.get('/api/sorotan', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (supabase) {
-            const { data, error } = await supabase
-                .from('sorotan_aktiviti')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (!error && data) {
-                const formatted = data.map(item => ({
-                    id: item.id,
-                    kursusTajuk: item.kursus_tajuk,
-                    tarikh: item.tarikh,
-                    tempat: item.tempat,
-                    deskripsi: item.deskripsi,
-                    images: item.images || [],
-                    createdAt: item.created_at
-                }));
-                return res.status(200).json(formatted);
-            }
+        const db = getDb();
+        if (db) {
+            const result = await db.query('SELECT * FROM sorotan_aktiviti ORDER BY created_at DESC');
+            const formatted = result.rows.map(item => ({
+                id: item.id,
+                kursusTajuk: item.kursus_tajuk,
+                tarikh: item.tarikh,
+                tempat: item.tempat,
+                deskripsi: item.deskripsi,
+                images: item.images || [],
+                createdAt: item.created_at
+            }));
+            return res.status(200).json(formatted);
         }
         return res.status(200).json(memorySorotan);
     } catch (error) {
@@ -515,23 +505,12 @@ app.post('/api/sorotan', async (req, res) => {
 
         memorySorotan.unshift(memRecord);
 
-        const supabase = getSupabase();
-        if (supabase) {
-            const { error } = await supabase
-                .from('sorotan_aktiviti')
-                .insert([{
-                    id: entryId,
-                    kursus_tajuk: kursusTajuk,
-                    tarikh: tarikh || '',
-                    tempat: tempat || '',
-                    deskripsi: deskripsi,
-                    images: images
-                }]);
-
-            if (error) {
-                console.error('Supabase Sorotan Insert Error:', error.message);
-                return res.status(500).json({ error: 'Gagal simpan ke database Supabase: ' + error.message });
-            }
+        const db = getDb();
+        if (db) {
+            await db.query(
+                'INSERT INTO sorotan_aktiviti (id, kursus_tajuk, tarikh, tempat, deskripsi, images) VALUES ($1, $2, $3, $4, $5, $6::jsonb)',
+                [entryId, kursusTajuk, tarikh || '', tempat || '', deskripsi, JSON.stringify(images)]
+            );
         }
 
         broadcastEvent({ type: 'SOROTAN_UPDATED' });
@@ -558,24 +537,14 @@ app.put('/api/sorotan/:id', async (req, res) => {
             };
         }
 
-        const supabase = getSupabase();
-        if (supabase) {
-            const { error } = await supabase
-                .from('sorotan_aktiviti')
-                .update({
-                    kursus_tajuk: kursusTajuk,
-                    tarikh: tarikh || '',
-                    tempat: tempat || '',
-                    deskripsi: deskripsi,
-                    images: images,
-                    updated_at: new Date().toISOString()
-                })
-                .eq('id', id);
-
-            if (error) {
-                console.error('Supabase Sorotan Update Error:', error.message);
-                return res.status(500).json({ error: 'Gagal kemas kini database Supabase: ' + error.message });
-            }
+        const db = getDb();
+        if (db) {
+            await db.query(
+                `UPDATE sorotan_aktiviti 
+                 SET kursus_tajuk = $1, tarikh = $2, tempat = $3, deskripsi = $4, images = $5::jsonb, updated_at = NOW() 
+                 WHERE id = $6`,
+                [kursusTajuk, tarikh || '', tempat || '', deskripsi, JSON.stringify(images), id]
+            );
         }
 
         broadcastEvent({ type: 'SOROTAN_UPDATED' });
@@ -590,17 +559,9 @@ app.delete('/api/sorotan/:id', async (req, res) => {
         const { id } = req.params;
         memorySorotan = memorySorotan.filter(item => item.id !== id);
 
-        const supabase = getSupabase();
-        if (supabase) {
-            const { error } = await supabase
-                .from('sorotan_aktiviti')
-                .delete()
-                .eq('id', id);
-
-            if (error) {
-                console.error('Supabase Sorotan Delete Error:', error.message);
-                return res.status(500).json({ error: 'Gagal memadam rekod di Supabase: ' + error.message });
-            }
+        const db = getDb();
+        if (db) {
+            await db.query('DELETE FROM sorotan_aktiviti WHERE id = $1', [id]);
         }
 
         broadcastEvent({ type: 'SOROTAN_UPDATED' });
@@ -619,14 +580,14 @@ app.post('/api/mohon', async function(req, res) {
             return res.status(400).json({ error: 'Sila lengkapkan alamat e-mel dan No. MyKad!' });
         }
 
-        const supabase = getSupabase();
+        const db = getDb();
 
-        if (supabase && kursus) {
-            const { data: courseInfo } = await supabase
-                .from('courses')
-                .select('tarikh_tutup, tarikh')
-                .eq('tajuk', kursus)
-                .maybeSingle();
+        if (db && kursus) {
+            const courseRes = await db.query(
+                'SELECT tarikh_tutup, tarikh FROM courses WHERE tajuk = $1 LIMIT 1',
+                [kursus]
+            );
+            const courseInfo = courseRes.rows[0];
 
             if (courseInfo) {
                 const today = new Date();
@@ -672,14 +633,16 @@ app.post('/api/mohon', async function(req, res) {
 
         memoryApplications.unshift({ id: Date.now().toString(), ...newRecord });
 
-        if (supabase) {
-            const safePayload = await filterExistingColumns(supabase, 'applications', newRecord);
-            const { error: insertErr } = await supabase.from('applications').insert([safePayload]);
-            
-            if (insertErr) {
-                console.error("Supabase Insert Error:", insertErr.message);
-                return res.status(500).json({ error: 'Gagal menyimpan permohonan ke pangkalan data: ' + insertErr.message });
-            }
+        if (db) {
+            const safePayload = await filterExistingColumns(db, 'applications', newRecord);
+            const keys = Object.keys(safePayload);
+            const values = Object.values(safePayload);
+            const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+
+            await db.query(
+                `INSERT INTO applications (${keys.join(', ')}) VALUES (${placeholders})`,
+                values
+            );
         }
 
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyV9pe3TYHqXAYqQwkNRG10n96p_oz1RoYNd27X1t_T3r5nZEvoWRtACmMbwcoc98qNEw/exec';
@@ -730,15 +693,11 @@ app.post('/api/mohon', async function(req, res) {
 // 6. API ADMIN: PENGURUSAN PERMOHONAN DARI PELBAGAI USER
 app.get('/api/admin/applications', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (supabase) {
-            const { data, error } = await supabase
-                .from('applications')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (!error && data && data.length > 0) {
-                return res.status(200).json(data);
+        const db = getDb();
+        if (db) {
+            const result = await db.query('SELECT * FROM applications ORDER BY created_at DESC');
+            if (result.rows && result.rows.length > 0) {
+                return res.status(200).json(result.rows);
             }
         }
         return res.status(200).json(memoryApplications);
@@ -755,9 +714,9 @@ app.put('/api/admin/applications/:id/status', async (req, res) => {
         const memItem = memoryApplications.find(a => a.id === id);
         if (memItem) memItem.status = status;
 
-        const supabase = getSupabase();
-        if (supabase) {
-            await supabase.from('applications').update({ status: status }).eq('id', id);
+        const db = getDb();
+        if (db) {
+            await db.query('UPDATE applications SET status = $1 WHERE id = $2', [status, id]);
         }
 
         broadcastEvent({ type: 'APPLICATION_UPDATED' });
@@ -770,12 +729,11 @@ app.put('/api/admin/applications/:id/status', async (req, res) => {
 app.delete('/api/admin/applications/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        
         memoryApplications = memoryApplications.filter(a => a.id !== id);
 
-        const supabase = getSupabase();
-        if (supabase) {
-            await supabase.from('applications').delete().eq('id', id);
+        const db = getDb();
+        if (db) {
+            await db.query('DELETE FROM applications WHERE id = $1', [id]);
         }
 
         broadcastEvent({ type: 'APPLICATION_UPDATED' });
@@ -790,12 +748,12 @@ app.delete('/api/admin/applications/:id', async (req, res) => {
 // =========================================================================
 app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
     try {
-        const { moduleName } = req.params;
+        const moduleName = sanitizeIdentifier(req.params.moduleName);
         const payload = req.body || {};
 
         memoryAdminModules[moduleName] = { ...payload, updated_at: new Date().toISOString() };
 
-        const supabase = getSupabase();
+        const db = getDb();
 
         if (moduleName === 'kertas_perakuan') {
             const dbRecord = {
@@ -820,9 +778,9 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
                 baki_peruntukan: payload.bakiPeruntukan || '',
                 syor_html: payload.syorHtml || '',
                 penyedia_html: payload.penyediaHtml || '',
-                senarai_semak: payload.senaraiSemak || [],
-                workflow: payload.workflowObj || {},
-                modul_data: payload.modul_data || {},
+                senarai_semak: JSON.stringify(payload.senaraiSemak || []),
+                workflow: JSON.stringify(payload.workflowObj || {}),
+                modul_data: JSON.stringify(payload.modul_data || {}),
                 masa_simpan: payload.masaSimpan || new Date().toLocaleString('ms-MY'),
                 updated_at: new Date().toISOString()
             };
@@ -831,34 +789,44 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
             if (memIdx >= 0) memoryKertasPerakuanList[memIdx] = dbRecord;
             else memoryKertasPerakuanList.unshift(dbRecord);
 
-            if (supabase) {
-                const { error } = await supabase
-                    .from('admin_kertas_perakuan')
-                    .upsert([dbRecord], { onConflict: 'rekod_id' });
+            if (db) {
+                const keys = Object.keys(dbRecord);
+                const values = Object.values(dbRecord);
+                const placeholders = keys.map((k, i) => {
+                    if (['senarai_semak', 'workflow', 'modul_data'].includes(k)) return `$${i + 1}::jsonb`;
+                    return `$${i + 1}`;
+                }).join(', ');
+                const updateSet = keys
+                    .filter(k => k !== 'rekod_id')
+                    .map(k => `${k} = EXCLUDED.${k}`)
+                    .join(', ');
 
-                if (error) {
-                    console.error('Supabase Kertas Perakuan Upsert Error:', error.message);
-                    return res.status(500).json({ error: 'Gagal simpan ke database Supabase: ' + error.message });
-                }
+                await db.query(
+                    `INSERT INTO admin_kertas_perakuan (${keys.join(', ')}) VALUES (${placeholders})
+                     ON CONFLICT (rekod_id) DO UPDATE SET ${updateSet}`,
+                    values
+                );
             }
-        } else if (supabase) {
+        } else if (db) {
             const tableName = `admin_${moduleName}`;
-            const safePayload = await filterExistingColumns(supabase, tableName, payload);
-            let { error: insertErr } = await supabase.from(tableName).insert([safePayload]);
+            const safePayload = await filterExistingColumns(db, tableName, payload);
+            const keys = Object.keys(safePayload);
+            const values = Object.values(safePayload).map(v =>
+                (typeof v === 'object' && v !== null) ? JSON.stringify(v) : v
+            );
+            const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
 
-            if (insertErr) {
-                let updatedPayload = { ...safePayload };
-                if (insertErr.message.includes("'fail_syarikat'")) delete updatedPayload.fail_syarikat;
-                if (insertErr.message.includes("'updated_at'")) delete updatedPayload.updated_at;
-                await supabase.from(tableName).insert([updatedPayload]);
-            }
+            await db.query(
+                `INSERT INTO ${tableName} (${keys.join(', ')}) VALUES (${placeholders})`,
+                values
+            );
         }
 
         broadcastEvent({ type: 'ADMIN_MODULE_UPDATED', module: moduleName, rekod_id: payload.rekod_id });
 
-        return res.status(200).json({ 
-            status: 'success', 
-            message: `Data ${moduleName.replace(/_/g, ' ')} berjaya disimpan ke Supabase!` 
+        return res.status(200).json({
+            status: 'success',
+            message: `Data ${moduleName.replace(/_/g, ' ')} berjaya disimpan ke PostgreSQL!`
         });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -867,16 +835,10 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
 
 app.get('/api/admin/kertas-perakuan/all', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (supabase) {
-            const { data, error } = await supabase
-                .from('admin_kertas_perakuan')
-                .select('*')
-                .order('updated_at', { ascending: false });
-
-            if (!error && data) {
-                return res.status(200).json(data);
-            }
+        const db = getDb();
+        if (db) {
+            const result = await db.query('SELECT * FROM admin_kertas_perakuan ORDER BY updated_at DESC');
+            return res.status(200).json(result.rows || []);
         }
         return res.status(200).json(memoryKertasPerakuanList);
     } catch (error) {
@@ -889,14 +851,9 @@ app.delete('/api/admin/kertas-perakuan/:rekodId', async (req, res) => {
         const { rekodId } = req.params;
         memoryKertasPerakuanList = memoryKertasPerakuanList.filter(x => x.rekod_id !== rekodId);
 
-        const supabase = getSupabase();
-        if (supabase) {
-            const { error } = await supabase
-                .from('admin_kertas_perakuan')
-                .delete()
-                .eq('rekod_id', rekodId);
-
-            if (error) return res.status(500).json({ error: error.message });
+        const db = getDb();
+        if (db) {
+            await db.query('DELETE FROM admin_kertas_perakuan WHERE rekod_id = $1', [rekodId]);
         }
         broadcastEvent({ type: 'ADMIN_MODULE_UPDATED', module: 'kertas_perakuan' });
         return res.status(200).json({ message: 'Kertas Perakuan berjaya dipadam dari pangkalan data!' });
@@ -907,29 +864,21 @@ app.delete('/api/admin/kertas-perakuan/:rekodId', async (req, res) => {
 
 app.get('/api/admin/latihan-modul/:moduleName', async (req, res) => {
     try {
-        const { moduleName } = req.params;
+        const moduleName = sanitizeIdentifier(req.params.moduleName);
         const { rekod_id } = req.query;
-        const supabase = getSupabase();
+        const db = getDb();
 
-        if (supabase) {
+        if (db) {
             if (moduleName === 'kertas_perakuan') {
-                let query = supabase.from('admin_kertas_perakuan').select('*');
-                if (rekod_id) {
-                    query = query.eq('rekod_id', rekod_id);
-                } else {
-                    query = query.order('updated_at', { ascending: false }).limit(1);
-                }
-                const { data, error } = await query.maybeSingle();
-                if (!error && data) return res.status(200).json(data);
+                const result = rekod_id
+                    ? await db.query('SELECT * FROM admin_kertas_perakuan WHERE rekod_id = $1 LIMIT 1', [rekod_id])
+                    : await db.query('SELECT * FROM admin_kertas_perakuan ORDER BY updated_at DESC LIMIT 1');
+                if (result.rows[0]) return res.status(200).json(result.rows[0]);
             } else {
-                const { data, error } = await supabase
-                    .from(`admin_${moduleName}`)
-                    .select('*')
-                    .order('created_at', { ascending: false })
-                    .limit(1)
-                    .maybeSingle();
-
-                if (!error && data) return res.status(200).json(data);
+                const result = await db.query(
+                    `SELECT * FROM admin_${moduleName} ORDER BY created_at DESC LIMIT 1`
+                );
+                if (result.rows[0]) return res.status(200).json(result.rows[0]);
             }
         }
 
@@ -942,19 +891,15 @@ app.get('/api/admin/latihan-modul/:moduleName', async (req, res) => {
 // 7. API PENGURUSAN DATA PROFIL, PERKHIDMATAN, KECEMASAN & PENDIDIKAN
 app.get('/api/user/profile/:ic', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { ic } = req.params;
         if (!ic) return res.status(400).json({ error: 'No. MyKad diperlukan!' });
 
-        const { data, error } = await supabase
-            .from('users')
-            .select('*')
-            .eq('ic', String(ic).trim())
-            .maybeSingle();
+        const result = await db.query('SELECT * FROM users WHERE ic = $1 LIMIT 1', [String(ic).trim()]);
+        const data = result.rows[0];
 
-        if (error) return res.status(500).json({ error: error.message });
         if (!data) return res.status(404).json({ error: 'Profil tidak dijumpai.' });
 
         const { password: _, ...safeUser } = data;
@@ -966,8 +911,8 @@ app.get('/api/user/profile/:ic', async (req, res) => {
 
 app.put('/api/user/profile', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { ic, gelaran, nama, emelRasmi, emelPeribadi, telPejabat, telBimbit, alamatRumah, alamat1, alamat2, alamat3, poskod, bandar, negeri, sejarahPenyakit, gambar } = req.body || {};
         if (!ic) return res.status(400).json({ error: 'No. MyKad diperlukan!' });
@@ -990,10 +935,12 @@ app.put('/api/user/profile', async (req, res) => {
         };
         if (gambar) rawData.gambar = gambar;
 
-        const updateData = await filterExistingColumns(supabase, 'users', rawData);
+        const updateData = await filterExistingColumns(db, 'users', rawData);
+        const keys = Object.keys(updateData);
+        const values = Object.values(updateData);
+        const setClause = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
 
-        const { error } = await supabase.from('users').update(updateData).eq('ic', String(ic).trim());
-        if (error) return res.status(500).json({ error: error.message });
+        await db.query(`UPDATE users SET ${setClause} WHERE ic = $${keys.length + 1}`, [...values, String(ic).trim()]);
         return res.status(200).json({ message: 'Profil berjaya dikemas kini!' });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -1002,8 +949,8 @@ app.put('/api/user/profile', async (req, res) => {
 
 app.put('/api/user/service', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { ic, jawatan, gelaranJawatan, gredSSM, gredSSPA, tarafJawatan, tarikhLantikan, kementerian, jabatan, bahagian, alamat1, alamat2, alamat3, poskod, bandar, negeri, penyeliaNama, penyeliaJawatan } = req.body || {};
         if (!ic) return res.status(400).json({ error: 'No. MyKad diperlukan!' });
@@ -1028,10 +975,12 @@ app.put('/api/user/service', async (req, res) => {
             penyelia_jawatan: penyeliaJawatan
         };
 
-        const updateData = await filterExistingColumns(supabase, 'users', rawData);
+        const updateData = await filterExistingColumns(db, 'users', rawData);
+        const keys = Object.keys(updateData);
+        const values = Object.values(updateData);
+        const setClause = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
 
-        const { error } = await supabase.from('users').update(updateData).eq('ic', String(ic).trim());
-        if (error) return res.status(500).json({ error: error.message });
+        await db.query(`UPDATE users SET ${setClause} WHERE ic = $${keys.length + 1}`, [...values, String(ic).trim()]);
         return res.status(200).json({ message: 'Maklumat perkhidmatan berjaya dikemas kini!' });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -1040,8 +989,8 @@ app.put('/api/user/service', async (req, res) => {
 
 app.put('/api/user/emergency', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { ic, nama, hubungan, tel, waris_list } = req.body || {};
         if (!ic) return res.status(400).json({ error: 'No. MyKad diperlukan!' });
@@ -1050,12 +999,14 @@ app.put('/api/user/emergency', async (req, res) => {
             kecemasan_nama: nama,
             kecemasan_hubungan: hubungan,
             kecemasan_tel: tel,
-            waris_list: waris_list
+            waris_list: Array.isArray(waris_list) ? JSON.stringify(waris_list) : waris_list
         };
-        const updateData = await filterExistingColumns(supabase, 'users', rawData);
+        const updateData = await filterExistingColumns(db, 'users', rawData);
+        const keys = Object.keys(updateData);
+        const values = Object.values(updateData);
+        const setClause = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
 
-        const { error } = await supabase.from('users').update(updateData).eq('ic', String(ic).trim());
-        if (error) return res.status(500).json({ error: error.message });
+        await db.query(`UPDATE users SET ${setClause} WHERE ic = $${keys.length + 1}`, [...values, String(ic).trim()]);
         return res.status(200).json({ message: 'Maklumat perhubungan kecemasan berjaya dikemas kini!' });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -1064,18 +1015,16 @@ app.put('/api/user/emergency', async (req, res) => {
 
 app.get('/api/user/education/:ic', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { ic } = req.params;
-        const { data, error } = await supabase
-            .from('user_education')
-            .select('*')
-            .eq('user_ic', String(ic).trim())
-            .order('created_at', { ascending: false });
+        const result = await db.query(
+            'SELECT * FROM user_education WHERE user_ic = $1 ORDER BY created_at DESC',
+            [String(ic).trim()]
+        );
 
-        if (error) return res.status(200).json([]);
-        return res.status(200).json(data || []);
+        return res.status(200).json(result.rows || []);
     } catch (error) {
         return res.status(200).json([]);
     }
@@ -1083,20 +1032,20 @@ app.get('/api/user/education/:ic', async (req, res) => {
 
 app.post('/api/user/education', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { ic, peringkat, institusi, bidang, tahun, keputusan } = req.body || {};
         if (!ic || !peringkat || !institusi) {
             return res.status(400).json({ error: 'Sila lengkapkan maklumat wajib!' });
         }
 
-        const { data, error } = await supabase
-            .from('user_education')
-            .insert([{ user_ic: String(ic).trim(), peringkat, institusi, bidang, tahun, keputusan }]);
+        const result = await db.query(
+            'INSERT INTO user_education (user_ic, peringkat, institusi, bidang, tahun, keputusan) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+            [String(ic).trim(), peringkat, institusi, bidang, tahun, keputusan]
+        );
 
-        if (error) return res.status(500).json({ error: error.message });
-        return res.status(201).json({ message: 'Rekod pendidikan berjaya ditambah!', data });
+        return res.status(201).json({ message: 'Rekod pendidikan berjaya ditambah!', data: result.rows });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
     }
@@ -1104,13 +1053,12 @@ app.post('/api/user/education', async (req, res) => {
 
 app.delete('/api/user/education/:id', async (req, res) => {
     try {
-        const supabase = getSupabase();
-        if (!supabase) return res.status(500).json({ error: 'Tetapan Supabase tidak dijumpai.' });
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { id } = req.params;
-        const { error } = await supabase.from('user_education').delete().eq('id', id);
+        await db.query('DELETE FROM user_education WHERE id = $1', [id]);
 
-        if (error) return res.status(500).json({ error: error.message });
         return res.status(200).json({ message: 'Rekod pendidikan berjaya dipadam!' });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -1119,20 +1067,18 @@ app.delete('/api/user/education/:id', async (req, res) => {
 
 app.get('/api/user/applications/:ic', async (req, res) => {
     try {
-        const supabase = getSupabase();
+        const db = getDb();
         const { ic } = req.params;
         const cleanIc = String(ic).trim();
 
-        if (supabase) {
-            let { data, error } = await supabase
-                .from('applications')
-                .select('*')
-                .or(`ic.eq.${cleanIc},user_ic.eq.${cleanIc}`)
-                .order('created_at', { ascending: false });
-
-            if (!error && data && data.length > 0) return res.status(200).json(data);
+        if (db) {
+            const result = await db.query(
+                'SELECT * FROM applications WHERE ic = $1 OR user_ic = $1 ORDER BY created_at DESC',
+                [cleanIc]
+            );
+            if (result.rows && result.rows.length > 0) return res.status(200).json(result.rows);
         }
-        
+
         const userMemData = memoryApplications.filter(a => a.ic === cleanIc || a.user_ic === cleanIc);
         return res.status(200).json(userMemData);
     } catch (error) {

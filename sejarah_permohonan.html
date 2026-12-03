@@ -3,92 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sejarah Permohonan Pelbagai User - Admin MOSTI</title>
+    <title>Pengurusan & Edit Semua Kursus - Portal Kursus MOSTI</title>
     
     <!-- Pautan ke Fail CSS Asing -->
     <link rel="stylesheet" href="style.css">
     
-    <!-- Google Fonts: Open Sans, Plus Jakarta Sans & Roboto (Sama seperti index.html & gambar rujukan) -->
+    <!-- Google Fonts: Plus Jakarta Sans & Open Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome untuk Ikon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        /* =========================================================
-           TIPOGRAFI UTAMA (GAYA GAMBAR RUJUKAN & INDEX.HTML)
-           ========================================================= */
         body, button, input, select, textarea {
-            font-family: 'Roboto', 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+            font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
             -webkit-font-smoothing: antialiased;
         }
 
-        body {
-            background-color: #f3f5f8;
-            color: #333333;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* =========================================================
-           BAR UTILITI GELAP PALING ATAS (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
-        .kpt-top-utility-bar {
-            background-color: #0b1633;
-            color: #ffffff;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 7px 50px;
-            font-size: 0.85rem;
-        }
-
-        .utility-left, .utility-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .kpt-top-utility-bar a {
-            color: #ffffff;
-            text-decoration: none;
-            transition: color 0.2s ease, transform 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .kpt-top-utility-bar a:hover {
-            color: #ef7c00;
-            transform: scale(1.1);
-        }
-
-        .utility-divider {
-            width: 1px;
-            height: 14px;
-            background-color: rgba(255, 255, 255, 0.25);
-            margin: 0 2px;
-        }
-
-        .lang-flag {
-            width: 20px;
-            height: 14px;
-            object-fit: cover;
-            border-radius: 2px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        /* =========================================================
-           GAYA NAVBAR (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
         .navbar-header-container {
-            background-color: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0;
+            background-color: #0c2847 !important;
+            border-bottom: 1px solid #002b58;
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
 
         .header-top-row {
@@ -96,8 +35,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 10px 50px;
-            border-bottom: 1px solid #f1f5f9;
-            background-color: #08082c;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .logo {
@@ -119,7 +57,7 @@
             text-transform: uppercase;
             color: #ffffff;
             line-height: 1.15;
-            border-left: 1px solid #cbd5e1;
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
             padding-left: 12px;
         }
 
@@ -127,7 +65,7 @@
             font-size: 0.65rem;
             letter-spacing: 0.5px;
             font-weight: 300;
-            color: #fcfeff;
+            color: #cbd5e1;
         }
 
         .header-english-title {
@@ -148,49 +86,8 @@
         .header-top-right {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 15px;
             font-size: 0.85rem;
-        }
-
-        .top-auth-link {
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 0.85rem;
-            padding: 6px 14px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.08);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.2s ease;
-        }
-
-        .top-auth-link:hover {
-            background: #ef7c00;
-            border-color: #ef7c00;
-            color: #ffffff;
-        }
-
-        .mobile-hamburger-btn {
-            display: none;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            color: #003d7c;
-            width: 38px;
-            height: 38px;
-            border-radius: 6px;
-            font-size: 1.15rem;
-            cursor: pointer;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-        }
-
-        .mobile-hamburger-btn:hover {
-            background: #ef7c00;
-            border-color: #ef7c00;
-            color: #ffffff;
         }
 
         .header-bottom-nav {
@@ -199,6 +96,7 @@
             align-items: center;
             padding: 0 50px;
             background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .nav-links-sub {
@@ -214,7 +112,7 @@
             color: #334155;
             text-decoration: none;
             font-size: 0.9rem;
-            font-weight: 400;
+            font-weight: 300;
             padding: 12px 0;
             display: inline-block;
             transition: all 0.2s ease;
@@ -223,7 +121,7 @@
 
         .nav-links-sub a:hover, .nav-links-sub a.active {
             color: #003d7c;
-            font-weight: 600;
+            font-weight: 400;
         }
 
         .nav-links-sub a.active::after, .nav-links-sub a:hover::after {
@@ -236,699 +134,260 @@
             background-color: #ef7c00;
         }
 
-        .nav-search-box {
-            display: flex;
-            align-items: center;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            border-radius: 20px;
-            padding: 4px 12px;
-            transition: all 0.3s ease;
+        .content-section {
+            padding: 40px 20px 60px 20px;
         }
 
-        .nav-search-box:focus-within {
+        .section-title h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            font-size: 1.6rem !important;
+            font-weight: 600 !important;
+            color: #0c2847 !important;
+            margin: 0 0 10px 0 !important;
+        }
+
+        .admin-editor-panel {
             background: #ffffff;
-            border-color: #003d7c;
-            box-shadow: 0 0 0 3px rgba(0, 61, 124, 0.1);
+            border: 2px solid #2563eb;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.1);
         }
 
-        .nav-search-box input {
-            border: none;
-            outline: none;
-            background: transparent;
-            font-size: 0.82rem;
-            color: #334155;
-            width: 150px;
-        }
-
-        .nav-search-box button {
-            background: transparent;
-            border: none;
-            color: #64748b;
-            cursor: pointer;
-            padding: 2px;
+        .admin-editor-header {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
-        .nav-search-box button:hover {
-            color: #003d7c;
-        }
-
-        /* User Dropdown */
-        .user-dropdown-container {
-            position: relative;
-            display: inline-block;
-        }
-        .user-dropdown-btn {
-            background: #09042f;
-            color: #ffffff;
-            border: 1px solid #24426a;
-            font-size: 0.88rem;
-            font-weight: 400;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 10px;
+        .admin-badge {
+            background: #dc2626;
+            color: #fff;
+            padding: 4px 12px;
             border-radius: 20px;
-            transition: background 0.2s ease;
+            font-size: 0.85rem;
+            font-weight: 400;
         }
-        .user-dropdown-btn:hover {
-            background: rgba(255, 255, 255, 0.18) !important;
+
+        .editor-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
         }
-        .user-avatar-small {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            object-fit: cover;
+
+        .editor-form-grid .full-width {
+            grid-column: span 2;
+        }
+
+        .editor-form-grid label {
+            font-weight: 400;
+            margin-bottom: 5px;
+            display: block;
+            color: #1e293b;
+        }
+
+        .editor-input {
+            width: 100%;
+            padding: 10px;
             border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
         }
-        .dropdown-menu {
+
+        .date-picker-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-admin-save {
+            background-color: #2563eb;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .btn-admin-cancel {
+            background-color: #64748b;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .preview-img {
+            max-height: 200px;
+            aspect-ratio: 2550 / 3300;
+            width: auto;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-top: 5px;
             display: none;
-            position: absolute;
-            right: 0;
-            top: 100%;
-            margin-top: 8px;
-            background-color: #ffffff;
-            min-width: 200px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            border-radius: 8px;
-            overflow: hidden;
-            z-index: 1001;
-            border: 1px solid #e2e8f0;
         }
-        .dropdown-menu.show {
+
+        .cards-grid-fixed {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            justify-content: center !important;
+            gap: 20px !important;
+            width: 100% !important;
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        .cards-grid-fixed .card {
+            flex: 0 0 calc(50% - 10px) !important;
+            max-width: calc(50% - 10px) !important;
+            min-width: 300px !important;
+            box-sizing: border-box !important;
+            border-radius: 4px !important;
+            overflow: hidden !important;
+            border: 1px solid #e2e8f0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-img-wrapper {
+            width: 100%;
+            height: 240px;
+            overflow: hidden;
+            position: relative;
+            background-color: #0f172a;
+        }
+
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             display: block;
         }
-        .dropdown-menu a, .dropdown-menu button {
-            color: #1e293b;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.9rem;
-            width: 100%;
-            box-sizing: border-box;
-            border: none;
-            background: none;
-            text-align: left;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .dropdown-menu a:hover, .dropdown-menu button:hover {
-            background-color: #f1f5f9;
-        }
-        .dropdown-menu .logout-item {
-            color: #ef4444;
-            border-top: 1px solid #e2e8f0;
-        }
-        .dropdown-menu .logout-item:hover {
-            background-color: #fef2f2;
-        }
 
-        /* =========================================================
-           BANNER HALUS DI ATAS (GAYA HEADER GAMBAR RUJUKAN)
-           ========================================================= */
-        .nus-top-banner-strip {
-            width: 100%;
-            height: 54px;
-            background: linear-gradient(90deg, rgba(6, 20, 46, 0.88) 0%, rgba(12, 45, 95, 0.80) 55%, rgba(6, 20, 46, 0.92) 100%),
-                        url('blue.jpg') center center / cover no-repeat;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding: 0 50px;
-            box-sizing: border-box;
+        .badge-nus {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: rgba(0, 0, 0, 0.7);
             color: #ffffff;
-            font-size: 0.82rem;
-            font-weight: 300;
-            letter-spacing: 0.2px;
-        }
-
-        /* =========================================================
-           SUSUNAN SEJARAH PERMOHONAN (GAYA MINIMALIS GAMBAR RUJUKAN)
-           ========================================================= */
-        .nus-page-wrapper {
-            max-width: 1220px;
-            margin: 0 auto;
-            padding: 55px 35px 75px 35px;
-            box-sizing: border-box;
-        }
-
-        /* Bahagian Atas: 2 Kolum (Kiri: Tajuk & Penerangan | Kanan: Kad Ringkasan & Tapisan) */
-        .nus-intro-split {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 45px;
-            margin-bottom: 45px;
-        }
-
-        .nus-intro-left {
-            flex: 1 1 420px;
-        }
-
-        .nus-main-heading {
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-size: 2.5rem !important;
-            font-weight: 300 !important;
-            color: #333333 !important;
-            margin: 0 0 18px 0 !important;
-            letter-spacing: -0.5px !important;
-            line-height: 1.2 !important;
-        }
-
-        .nus-main-desc {
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-size: 1.06rem !important;
-            font-weight: 300 !important;
-            color: #555555 !important;
-            line-height: 1.65 !important;
-            margin: 0 0 22px 0 !important;
-            max-width: 520px;
-        }
-
-        .nus-orange-links {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .nus-orange-link {
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            color: #ef7c00;
-            font-size: 1.04rem;
-            font-weight: 300;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: color 0.2s ease, transform 0.2s ease;
-            width: fit-content;
-        }
-
-        .nus-orange-link:hover {
-            color: #003d7c;
-            text-decoration: underline;
-        }
-
-        /* Kotak Putih Bersegi Tajam di Sebelah Kanan (Sama seperti kotak sebelah kanan dalam gambar) */
-        .nus-intro-right {
-            flex: 1 1 460px;
-        }
-
-        .nus-checklist-card {
-            background-color: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 0px;
-            padding: 12px 32px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02);
-        }
-
-        .nus-checklist-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 18px 0;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .nus-checklist-row:last-child {
-            border-bottom: none;
-        }
-
-        .nus-checklist-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .nus-checklist-left i {
-            color: #0b3c5d;
-            font-size: 1.25rem;
-            width: 20px;
-            text-align: center;
-        }
-
-        .nus-checklist-label {
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-size: 1.08rem;
-            font-weight: 300;
-            color: #444444;
-        }
-
-        .nus-checklist-count {
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-size: 1.15rem;
-            font-weight: 400;
-            color: #0b3c5d;
-        }
-
-        /* =========================================================
-           KAD JADUAL SEJARAH PERMOHONAN (GAYA PUTIH BERSIH & RINGAN)
-           ========================================================= */
-        .nus-table-card {
-            background-color: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 0px;
-            padding: 32px;
-            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.02);
-        }
-
-        .nus-filter-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            padding-bottom: 22px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .nus-filter-controls {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-        }
-
-        .nus-input-clean, .nus-select-clean {
-            padding: 10px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 0px;
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-size: 0.92rem;
-            font-weight: 300;
-            color: #333333;
-            background-color: #ffffff;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-
-        .nus-input-clean {
-            min-width: 260px;
-            flex: 1;
-            max-width: 360px;
-        }
-
-        .nus-input-clean:focus, .nus-select-clean:focus {
-            border-color: #0b3c5d;
-        }
-
-        .admin-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-size: 0.92rem;
-            font-weight: 300;
-            color: #444444;
-        }
-
-        .admin-table th {
-            background-color: #f8fafc;
-            color: #222222;
-            font-weight: 400;
-            font-size: 0.9rem;
-            padding: 14px 12px;
-            text-align: left;
-            border-top: 1px solid #e2e8f0;
-            border-bottom: 1px solid #cbd5e1;
-            letter-spacing: 0.2px;
-        }
-
-        .admin-table td {
-            padding: 15px 12px;
-            border-bottom: 1px solid #f1f5f9;
-            vertical-align: middle;
-            line-height: 1.5;
-        }
-
-        .admin-table tbody tr:hover {
-            background-color: #fafbfc;
-        }
-
-        .status-pill {
-            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
             padding: 4px 12px;
-            font-size: 0.8rem;
-            font-weight: 400;
-            letter-spacing: 0.3px;
-            border-radius: 0px;
+            text-transform: uppercase;
+            z-index: 2;
         }
 
-        .status-lulus {
-            background-color: #ecfdf5;
-            color: #059669;
-            border: 1px solid #a7f3d0;
-        }
-
-        .status-tidak-lulus {
-            background-color: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #fecaca;
-        }
-
-        .status-proses {
-            background-color: #fffbeb;
-            color: #d97706;
-            border: 1px solid #fde68a;
-        }
-
-        .ulasan-box {
+        .card-body-nus {
+            padding: 25px 25px 30px 25px !important;
+            flex-grow: 1;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            min-width: 195px;
-        }
-
-        .input-ulasan {
-            width: 100%;
-            padding: 7px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 0px;
-            font-size: 0.85rem;
-            font-weight: 300;
-            font-family: inherit;
-            color: #333333;
-            resize: vertical;
-            box-sizing: border-box;
-            outline: none;
-        }
-
-        .input-ulasan:focus {
-            border-color: #0b3c5d;
-        }
-
-        .btn-save-ulasan {
-            background-color: transparent;
-            color: #0b3c5d;
-            border: 1px solid #0b3c5d;
-            padding: 5px 12px;
-            border-radius: 0px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 400;
-            align-self: flex-start;
-            transition: all 0.2s ease;
-        }
-
-        .btn-save-ulasan:hover {
-            background-color: #0b3c5d;
-            color: #ffffff;
-        }
-
-        .action-btn-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-approve, .btn-reject, .btn-delete-app {
-            border: 1px solid transparent;
-            padding: 6px 10px;
-            border-radius: 0px;
-            cursor: pointer;
-            font-size: 0.82rem;
-            font-weight: 400;
-            transition: all 0.2s ease;
-        }
-
-        .btn-approve {
-            background-color: #ffffff;
-            color: #16a34a;
-            border-color: #16a34a;
-        }
-        .btn-approve:hover {
-            background-color: #16a34a;
-            color: #ffffff;
-        }
-
-        .btn-reject {
-            background-color: #ffffff;
-            color: #d97706;
-            border-color: #d97706;
-        }
-        .btn-reject:hover {
-            background-color: #d97706;
-            color: #ffffff;
-        }
-
-        .btn-delete-app {
-            background-color: #ffffff;
-            color: #dc2626;
-            border-color: #dc2626;
-        }
-        .btn-delete-app:hover {
-            background-color: #dc2626;
-            color: #ffffff;
-        }
-
-        /* =========================================================
-           FOOTER (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
-        .nus-style-footer {
-            background-color: #f4f4f6;
-            color: #333333;
-            padding: 60px 20px 40px 20px;
+            justify-content: space-between;
             text-align: center;
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-weight: 300 !important;
-            border-top: 1px solid #e2e8f0;
+            background-color: #ffffff !important;
         }
 
-        .nus-footer-title {
-            font-family: 'Roboto', 'Open Sans', sans-serif !important;
-            font-size: 2.1rem !important;
-            font-weight: 300 !important;
-            color: #333333 !important;
-            margin: 0 0 22px 0 !important;
-            letter-spacing: -0.5px !important;
+        .card-title-nus {
+            font-family: 'Open Sans', sans-serif !important;
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            line-height: 1.35 !important;
+            color: #000000 !important;
+            margin: 0 0 12px 0 !important;
         }
 
-        .nus-footer-info {
+        .card-desc-nus {
+            font-size: 0.9rem !important;
+            line-height: 1.5 !important;
+            color: #334155 !important;
+            margin-bottom: 18px !important;
+            font-weight: 300 !important;
+        }
+
+        .card-meta-nus {
+            font-size: 0.82rem;
+            color: #475569;
+            margin-bottom: 18px;
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 12px;
-            font-size: 0.96rem;
-            font-weight: 300;
-            color: #444444;
-            margin-bottom: 30px;
-            line-height: 1.65;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 12px;
         }
 
-        .nus-footer-info-item {
+        .admin-controls-card {
             display: flex;
-            align-items: flex-start;
             justify-content: center;
             gap: 10px;
-            max-width: 600px;
         }
 
-        .nus-footer-info-item i {
-            color: #09042f;
-            font-size: 1.05rem;
-            margin-top: 4px;
+        .btn-card-edit {
+            background-color: #f59e0b;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.88rem;
         }
 
-        .nus-social-icons {
+        .btn-card-delete {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .filter-bar-box {
+            max-width: 1140px;
+            margin: 0 auto 25px auto;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
-        .nus-social-btn {
-            width: 40px;
-            height: 40px;
-            background-color: #ffffff;
-            color: #003366;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            font-size: 1.1rem;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s ease;
-        }
-
-        .nus-social-btn:hover {
-            background-color: #ef7c00;
-            color: #ffffff;
-            transform: translateY(-3px);
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .nus-footer-bottom {
             background-color: #002244;
-            padding: 22px 20px;
+            padding: 20px 20px;
             text-align: center;
-            font-size: 0.85rem;
-            font-weight: 300;
-            color: #cbd5e1;
-            position: relative;
+            font-size: 0.82rem;
+            color: #94a3b8;
         }
 
-        .nus-footer-links {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-
-        .nus-footer-links a {
-            color: #cbd5e1;
-            text-decoration: none;
-            font-weight: 300;
-        }
-
-        .nus-footer-links a:hover {
-            color: #ffffff;
-            text-decoration: underline;
-        }
-
-        .scroll-top-btn {
-            position: absolute;
-            right: 25px;
-            bottom: 18px;
-            background-color: #004080;
-            color: #ffffff;
-            width: 36px;
-            height: 36px;
-            border-radius: 2px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            transition: background 0.2s;
-        }
-
-        .scroll-top-btn:hover {
-            background-color: #ef7c00;
-        }
-
-        /* =========================================================
-           RESPONSIF MOBILE (<= 768px)
-           ========================================================= */
         @media screen and (max-width: 768px) {
-            .kpt-top-utility-bar {
-                padding: 6px 12px;
-                font-size: 0.78rem;
-            }
-            .header-top-row {
-                padding: 7px 12px !important;
-            }
-            .logo {
-                gap: 7px !important;
-                max-width: 68%;
-            }
-            .logo-img {
-                height: 26px !important;
-            }
-            .header-title-group {
-                padding-left: 7px !important;
-            }
-            .header-subtitle { font-size: 0.45rem !important; }
-            .header-english-title { font-size: 0.48rem !important; }
-            .header-tagline { font-size: 0.42rem !important; }
-            .mobile-hamburger-btn {
-                display: flex !important;
-                width: 30px !important;
-                height: 30px !important;
-                font-size: 0.95rem !important;
-            }
-            .user-dropdown-btn span {
-                display: none;
-            }
-            .header-bottom-nav {
-                display: none;
-                flex-direction: column !important;
-                align-items: stretch !important;
-                padding: 10px 14px 14px 14px !important;
-                border-top: 1px solid #e2e8f0;
-                gap: 10px;
-            }
-            .header-bottom-nav.mobile-open {
-                display: flex !important;
-            }
-            .nav-links-sub {
-                flex-direction: column !important;
-                align-items: stretch !important;
-                gap: 2px !important;
-            }
-            .nav-links-sub a {
-                padding: 8px 4px !important;
-            }
-            .nav-search-box, .nav-search-box input {
-                width: 100% !important;
-            }
-            .nus-top-banner-strip {
-                padding: 0 16px;
-                font-size: 0.72rem;
-                height: 44px;
-            }
-            .nus-page-wrapper {
-                padding: 32px 16px 50px 16px;
-            }
-            .nus-main-heading {
-                font-size: 1.85rem !important;
-            }
-            .nus-checklist-card, .nus-table-card {
-                padding: 16px;
-            }
-            .nus-input-clean {
-                min-width: 100%;
-            }
-            .scroll-top-btn {
-                position: static;
-                margin: 12px auto 0 auto;
-            }
+            .header-top-row { padding: 10px 18px !important; }
+            .header-bottom-nav { padding: 0 18px !important; overflow-x: auto; }
+            .cards-grid-fixed .card { flex: 0 0 100% !important; max-width: 100% !important; }
+            .editor-form-grid { grid-template-columns: 1fr !important; }
+            .editor-form-grid .full-width { grid-column: span 1 !important; }
         }
     </style>
 </head>
-<body id="top-page">
+<body>
 
-    <!-- =========================================================
-         NAVBAR PENUH (SAMA SEPERTI INDEX.HTML)
-         ========================================================= -->
     <header class="navbar-header-container">
-        
-        <!-- BAR UTILITI GELAP PALING ATAS -->
-        <div class="kpt-top-utility-bar">
-            <div class="utility-left">
-                <a href="https://www.facebook.com/officialmosti/?locale=ms_MY" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                <a href="https://x.com" target="_blank" title="X"><i class="fa-brands fa-x-twitter"></i></a>
-                <a href="https://www.instagram.com/officialmosti/?hl=en" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                <a href="https://www.youtube.com" target="_blank" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-            </div>
-
-            <div class="utility-right">
-                <a href="index.html#contact-section" title="Soalan Lazim (FAQ)"><i class="fa-regular fa-comment-dots"></i></a>
-                <a href="tel:+60388858000" title="Hubungi Kami"><i class="fa-solid fa-phone"></i></a>
-                <a href="index.html#contact-section" title="Aduan & Maklum Balas"><i class="fa-solid fa-headset"></i></a>
-                <a href="index.html#about-section" title="Peta Laman / Direktori"><i class="fa-solid fa-sitemap"></i></a>
-                
-                <span class="utility-divider"></span>
-                
-                <a href="?lang=ms" title="Bahasa Melayu">
-                    <img src="https://flagcdn.com/w40/my.png" alt="Bahasa Melayu" class="lang-flag">
-                </a>
-                <a href="?lang=en" title="English">
-                    <img src="https://flagcdn.com/w40/gb.png" alt="English" class="lang-flag">
-                </a>
-            </div>
-        </div>
-
-        <!-- BARIS LOGO & AKAUN -->
         <div class="header-top-row">
             <a href="index.html" class="logo">
                 <img src="logo.png" alt="Logo Portal Kursus MOSTI" class="logo-img">
@@ -938,597 +397,504 @@
                     <span class="header-tagline">SAINS.TEKNOLOGI.INOVASI.BERSAMA</span>
                 </div>
             </a>
-
             <div class="header-top-right">
-                <span id="user-nav-container">
-                    <a href="login.html" class="top-auth-link"><i class="fa-solid fa-user"></i> Sign In</a>
-                </span>
-                <button type="button" id="mobile-menu-btn" class="mobile-hamburger-btn" onclick="toggleMobileNav()" aria-label="Buka Menu Navigasi" aria-expanded="false">
-                    <i class="fa-solid fa-bars" id="hamburger-icon"></i>
-                </button>
+                <a href="index.html" style="color: #ffffff; text-decoration: none; font-size: 0.85rem;"><i class="fa-solid fa-arrow-left"></i> Kembali Ke Utama</a>
             </div>
         </div>
 
-        <!-- BARIS MENU NAVIGASI BAWAH -->
-        <div class="header-bottom-nav" id="mobile-nav-drawer">
+        <div class="header-bottom-nav">
             <nav>
-                <ul class="nav-links-sub" id="nav-links">
-                    <li><a href="index.html" onclick="closeMobileNav()">Utama</a></li>
-                    <li><a href="iklan.html" onclick="closeMobileNav()">Jenis &amp; Iklan Kursus</a></li>
-                    <li><a href="takwim.html" onclick="closeMobileNav()">Takwim Kursus</a></li>
-                    <li><a href="mohon.html" onclick="closeMobileNav()">Mohon Kursus</a></li>
-                    <li><a href="index.html#contact-section" onclick="closeMobileNav()">Hubungi Kami</a></li>
-                    <li><a href="about.html" onclick="closeMobileNav()">Tentang Kami</a></li>
+                <ul class="nav-links-sub">
+                    <li><a href="index.html">Utama</a></li>
+                    <li><a href="iklan.html">Jenis & Iklan Kursus</a></li>
+                    <li><a href="takwim.html">Takwim Kursus</a></li>
+                    <li><a href="mohon.html">Mohon Kursus</a></li>
+                    <li><a href="edit_kursus.html" class="active">Edit Semua Kursus</a></li>
                 </ul>
             </nav>
-            
-            <div class="nav-search-box">
-                <input type="text" id="top-nav-search-input" placeholder="Cari kursus di sini..." onkeypress="if(event.key === 'Enter') handleNavSearch()">
-                <button type="button" onclick="handleNavSearch()" title="Cari">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-            </div>
         </div>
     </header>
 
-    <!-- BANNER HALUS DI BAWAH NAVBAR (GAYA HEADER GAMBAR RUJUKAN) -->
-    <div class="nus-top-banner-strip">
-        <span>Pengurusan Rekod Permohonan Latihan &amp; Pembangunan Bakat STIE MOSTI</span>
-    </div>
-
-    <!-- =========================================================
-         KANDUNGAN UTAMA (GAYA MINIMALIS GAMBAR RUJUKAN)
-         ========================================================= -->
-    <main class="nus-page-wrapper">
-        
-        <!-- Bahagian Atas: 2 Kolum (Kiri: Tajuk & Pautan Oren | Kanan: Kotak Putih Ringkasan) -->
-        <section class="nus-intro-split">
-            <div class="nus-intro-left">
-                <h1 class="nus-main-heading">Sejarah Permohonan</h1>
-                <p class="nus-main-desc">
-                    Senarai lengkap permohonan kursus dan program latihan yang dihantar oleh pengguna secara terkini untuk semakan, ulasan dan pengesahan pentadbir sistem MOSTI.
-                </p>
-
-                <div class="nus-orange-links">
-                    <a href="admin_dashboard.html" class="nus-orange-link">
-                        Papan Pemuka Admin <i class="fa-solid fa-chevron-right" style="font-size: 0.75rem;"></i>
-                    </a>
-                    <a href="index.html" class="nus-orange-link">
-                        Kembali ke Halaman Utama <i class="fa-solid fa-chevron-right" style="font-size: 0.75rem;"></i>
-                    </a>
-                </div>
+    <section class="content-section bg-light">
+        <div class="container" style="max-width: 1140px; margin: 0 auto;">
+            <div class="section-title" style="text-align: center; margin-bottom: 30px;">
+                <h2>Pengurusan & Edit Semua Kursus (<span id="total-courses-count">0</span>)</h2>
+                <p>Tambah kursus baharu, kemas kini maklumat atau padam mana-mana kursus dalam senarai di bawah.</p>
             </div>
 
-            <div class="nus-intro-right">
-                <div class="nus-checklist-card">
-                    <div class="nus-checklist-row">
-                        <div class="nus-checklist-left">
-                            <i class="fa-solid fa-check"></i>
-                            <span class="nus-checklist-label">Jumlah Keseluruhan Permohonan</span>
+            <!-- PANEL MODE EDITOR ADMIN -->
+            <div id="admin-editor-section" class="admin-editor-panel">
+                <div class="admin-editor-header">
+                    <h3><i class="fa-solid fa-pen-to-square"></i> Mode Editor Admin (Tambah / Edit Kursus)</h3>
+                    <span class="admin-badge"><i class="fa-solid fa-user-shield"></i> Akses Admin</span>
+                </div>
+                <form id="admin-course-form" onsubmit="handleAdminSaveCourse(event)">
+                    <input type="hidden" id="editor-course-id">
+                    <div class="editor-form-grid">
+                        <div>
+                            <label for="editor-tajuk">Nama / Tajuk Kursus</label>
+                            <input type="text" id="editor-tajuk" class="editor-input" placeholder="Contoh: Kursus AI" required>
                         </div>
-                        <span class="nus-checklist-count" id="summary-total">0</span>
-                    </div>
 
-                    <div class="nus-checklist-row">
-                        <div class="nus-checklist-left">
-                            <i class="fa-solid fa-check"></i>
-                            <span class="nus-checklist-label">Permohonan Diluluskan</span>
+                        <div>
+                            <label for="editor-bidang">Jenis Bidang Kursus</label>
+                            <select id="editor-bidang" class="editor-input" required>
+                                <option value="" disabled selected>-- Pilih Bidang Kursus --</option>
+                                <option value="PEMBANGUNAN DIRI DAN SAHSIAH">PEMBANGUNAN DIRI DAN SAHSIAH</option>
+                                <option value="BAHASA">BAHASA</option>
+                                <option value="MANDATORI">MANDATORI</option>
+                                <option value="KEPIMPINAN">KEPIMPINAN</option>
+                                <option value="KOMUNIKASI">KOMUNIKASI</option>
+                                <option value="TEKNOLOGI MAKLUMAT DAN AI">TEKNOLOGI MAKLUMAT DAN AI</option>
+                                <option value="PENGURUSAN PROJEK">PENGURUSAN PROJEK</option>
+                                <option value="KEWANGAN DAN PEROLEHAN">KEWANGAN DAN PEROLEHAN</option>
+                                <option value="KESELAMATAN DAN KESIHATAN PEKERJAAN (OSH)">KESELAMATAN DAN KESIHATAN PEKERJAAN (OSH)</option>
+                                <option value="INNOVASI DAN KREATIVITI">INNOVASI DAN KREATIVITI</option>
+                                <option value="PENGURUSAN STRATEGIK">PENGURUSAN STRATEGIK</option>
+                                <option value="ETIKA DAN INTEGRITI">ETIKA DAN INTEGRITI</option>
+                                <option value="PENGURUSAN SUMBER MANUSIA">PENGURUSAN SUMBER MANUSIA</option>
+                                <option value="DASAR PUBLIK DAN PENTADBIRAN">DASAR PUBLIK DAN PENTADBIRAN</option>
+                                <option value="PROTOKOL DAN MAJLIS RASMI">PROTOKOL DAN MAJLIS RASMI</option>
+                            </select>
                         </div>
-                        <span class="nus-checklist-count" id="summary-lulus">0</span>
-                    </div>
-
-                    <div class="nus-checklist-row">
-                        <div class="nus-checklist-left">
-                            <i class="fa-solid fa-check"></i>
-                            <span class="nus-checklist-label">Menunggu Tindakan / Dalam Proses</span>
+                        
+                        <div>
+                            <label for="editor-tarikh">Tarikh Kursus</label>
+                            <div class="date-picker-group">
+                                <input type="date" id="editor-tarikh-mula" class="editor-input" onchange="autoFormatDateText()">
+                                <span>hingga</span>
+                                <input type="date" id="editor-tarikh-tamat" class="editor-input" onchange="autoFormatDateText()">
+                            </div>
+                            <input type="text" id="editor-tarikh" class="editor-input" style="margin-top: 5px;" placeholder="Contoh: 20 - 22 Ogos 2026" required>
                         </div>
-                        <span class="nus-checklist-count" id="summary-proses">0</span>
+
+                        <div>
+                            <label for="editor-tarikh-tutup">Tarikh Tutup Permohonan</label>
+                            <input type="date" id="editor-tarikh-tutup" class="editor-input">
+                            <small style="color: #64748b; font-size: 12px; display: block; margin-top: 4px;">
+                                Permohonan akan ditutup secara automatik pada tarikh ini.
+                            </small>
+                        </div>
+
+                        <div>
+                            <label for="editor-masa">Masa / Waktu Kursus</label>
+                            <input type="text" id="editor-masa" class="editor-input" placeholder="Contoh: 8:30 Pagi - 4:30 Petang">
+                        </div>
+
+                        <div>
+                            <label for="editor-tempat">Lokasi / Tempat</label>
+                            <input type="text" id="editor-tempat" class="editor-input" placeholder="Contoh: Dewan Perhimpunan MOSTI" required>
+                        </div>
+
+                        <div class="full-width">
+                            <label for="editor-penerangan">Penerangan Ringkas</label>
+                            <textarea id="editor-penerangan" class="editor-input" style="height: 70px;" placeholder="Penerangan ringkas kursus..." required></textarea>
+                        </div>
+                        
+                        <div class="full-width">
+                            <label for="editor-objektif">Objektif Kursus (Gunakan baris baharu untuk setiap objektif)</label>
+                            <textarea id="editor-objektif" class="editor-input" style="height: 90px;" placeholder="1. Meningkatkan kemahiran peserta&#10;2. Memahami konsep utama"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="editor-penyelaras-nama">Nama Penyelaras</label>
+                            <input type="text" id="editor-penyelaras-nama" class="editor-input" placeholder="Contoh: Puan Nurul Huda Binti Ahmad">
+                        </div>
+                        <div>
+                            <label for="editor-penyelaras-emel">Emel Penyelaras</label>
+                            <input type="" id="editor-penyelaras-emel" class="editor-input" placeholder="penyelaras@mosti.gov.my">
+                        </div>
+                        <div class="full-width">
+                            <label for="editor-penyelaras-telefon">No. Telefon Penyelaras</label>
+                            <input type="text" id="editor-penyelaras-telefon" class="editor-input" placeholder="03-8885 8000">
+                        </div>
+
+                        <div class="full-width">
+                            <label for="editor-gambar-file">Muat Naik Gambar Kursus (Fail atau URL)</label>
+                            <input type="file" id="editor-gambar-file" class="editor-input" accept="image/*" onchange="previewSelectedImage(event)">
+                            <p style="margin: 5px 0; font-size: 12px; color: #64748b;">Atau masukkan URL gambar secara terus:</p>
+                            <input type="text" id="editor-gambar-url" class="editor-input" placeholder="https://example.com/gambar.jpg">
+                            <img id="img-preview" class="preview-img" alt="Pratonton Gambar">
+                        </div>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Bahagian Jadual Permohonan -->
-        <section class="nus-table-card">
-            <div class="nus-filter-toolbar">
-                <div class="nus-filter-controls">
-                    <select id="filter-kursus-app" class="nus-select-clean" style="min-width: 260px; flex: 1; max-width: 420px;" onchange="filterApplicationsTable()">
-                        <option value="">-- Semua Kursus Diterbitkan --</option>
-                    </select>
-                    
-                    <select id="filter-status-app" class="nus-select-clean" onchange="filterApplicationsTable()">
-                        <option value="">-- Semua Status --</option>
-                        <option value="Dalam Proses">Dalam Proses</option>
-                        <option value="Berjaya">Lulus</option>
-                        <option value="Tidak Berjaya">Tidak Lulus</option>
-                    </select>
-                </div>
-
-                <a href="javascript:void(0)" onclick="loadAllApplications()" class="nus-orange-link" style="font-size: 0.92rem;">
-                    Muat Semula Data <i class="fa-solid fa-chevron-right" style="font-size: 0.72rem;"></i>
-                </a>
+                    <div class="editor-actions">
+                        <button type="submit" id="btn-save-editor" class="btn-admin-save"><i class="fa-solid fa-floppy-disk"></i> Simpan Kursus</button>
+                        <button type="button" onclick="resetEditorForm()" class="btn-admin-cancel">Batal</button>
+                    </div>
+                </form>
             </div>
 
-            <div style="overflow-x: auto;">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Bil</th>
-                            <th>Nama Pemohon &amp; IC</th>
-                            <th>Jawatan &amp; Jabatan</th>
-                            <th>Nama Kursus</th>
-                            <th>Tarikh Mohon</th>
-                            <th>Status</th>
-                            <th>Ulasan Admin</th>
-                            <th>Tindakan Admin</th>
-                        </tr>
-                    </thead>
-                    <tbody id="fullAdminApplicationsTableBody">
-                        <!-- Data Dimuatkan Secara Dinamik -->
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- =========================================================
-         FOOTER (SAMA SEPERTI INDEX.HTML)
-         ========================================================= -->
-    <footer id="contact-section">
-        <div class="nus-style-footer">
-            <h2 class="nus-footer-title">Hubungi Kami</h2>
-            
-            <div class="nus-footer-info">
-                <div class="nus-footer-info-item">
-                    <i class="fa-solid fa-location-arrow"></i>
-                    <span>Aras 5, Blok C4, Kompleks C, Pusat Pentadbiran Kerajaan Persekutuan,<br>62662 Putrajaya, Malaysia.</span>
-                </div>
-                <div class="nus-footer-info-item">
-                    <i class="fa-solid fa-phone"></i>
-                    <span>+603-8885 8000</span>
-                </div>
-                <div class="nus-footer-info-item">
-                    <i class="fa-solid fa-envelope"></i>
-                    <span>hr_traning@mosti.gov.my</span>
-                </div>
+            <!-- CARIAN PANTAS UNTUK EDIT -->
+            <div class="filter-bar-box">
+                <input type="text" id="search-edit-keyword" class="editor-input" style="flex: 2;" placeholder="Cari tajuk, tempat atau penerangan kursus..." onkeyup="filterAllCourses()">
+                <select id="search-edit-bidang" class="editor-input" style="flex: 1;" onchange="filterAllCourses()">
+                    <option value="">-- Semua Bidang --</option>
+                    <option value="PEMBANGUNAN DIRI DAN SAHSIAH">PEMBANGUNAN DIRI DAN SAHSIAH</option>
+                    <option value="BAHASA">BAHASA</option>
+                    <option value="MANDATORI">MANDATORI</option>
+                    <option value="KEPIMPINAN">KEPIMPINAN</option>
+                    <option value="KOMUNIKASI">KOMUNIKASI</option>
+                    <option value="TEKNOLOGI MAKLUMAT DAN AI">TEKNOLOGI MAKLUMAT DAN AI</option>
+                    <option value="PENGURUSAN PROJEK">PENGURUSAN PROJEK</option>
+                    <option value="KEWANGAN DAN PEROLEHAN">KEWANGAN DAN PEROLEHAN</option>
+                    <option value="KESELAMATAN DAN KESIHATAN PEKERJAAN (OSH)">KESELAMATAN DAN KESIHATAN PEKERJAAN (OSH)</option>
+                    <option value="INNOVASI DAN KREATIVITI">INNOVASI DAN KREATIVITI</option>
+                    <option value="PENGURUSAN STRATEGIK">PENGURUSAN STRATEGIK</option>
+                    <option value="ETIKA DAN INTEGRITI">ETIKA DAN INTEGRITI</option>
+                    <option value="PENGURUSAN SUMBER MANUSIA">PENGURUSAN SUMBER MANUSIA</option>
+                    <option value="DASAR PUBLIK DAN PENTADBIRAN">DASAR PUBLIK DAN PENTADBIRAN</option>
+                    <option value="PROTOKOL DAN MAJLIS RASMI">PROTOKOL DAN MAJLIS RASMI</option>
+                </select>
             </div>
 
-            <div class="nus-social-icons">
-                <a href="https://www.facebook.com/officialmosti/?locale=ms_MY" class="nus-social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                <a href="https://www.instagram.com/officialmosti/?hl=en" class="nus-social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            </div>
+            <!-- SENARAI SEMUA KURSUS -->
+            <div class="cards-grid-fixed" id="all-courses-container"></div>
         </div>
+    </section>
 
-        <div class="nus-footer-bottom">
-            <p>&copy; 2026 Kementerian Sains, Teknologi dan Inovasi (MOSTI). Hak Cipta Terpelihara.</p>
-            <div class="nus-footer-links">
-                <a href="#">Dasar Privasi</a> &bull; 
-                <a href="#">Penafian</a> &bull; 
-                <a href="#">Bantuan &amp; FAQ</a> &bull; 
-                <a href="#">Hubungi Kami</a>
-            </div>
-            <a href="#top-page" class="scroll-top-btn" title="Ke Atas">
-                <i class="fa-solid fa-chevron-up"></i>
-            </a>
-        </div>
+    <footer class="nus-footer-bottom">
+        <p>&copy; 2026 Kementerian Sains, Teknologi dan Inovasi (MOSTI). Hak Cipta Terpelihara.</p>
     </footer>
 
-    <script src="script.js"></script>
     <script>
-        let currentUser = null;
-        let cachedAppList = [];
+        let base64ImageString = "";
+        let allCurrentCourses = [];
 
         document.addEventListener('DOMContentLoaded', () => {
             const storedUser = sessionStorage.getItem('user') || localStorage.getItem('user');
+            let currentUser = null;
             if (storedUser) {
-                try {
-                    currentUser = JSON.parse(storedUser);
-                    if (currentUser.role !== 'admin') {
-                        alert('Akses terhad untuk Admin sahaja.');
-                        window.location.href = 'index.html';
-                        return;
-                    }
-                } catch (e) {
-                    console.error(e);
-                }
+                try { currentUser = JSON.parse(storedUser); } catch(e) {}
+            }
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('Akses terhad kepada Admin sahaja.');
+                window.location.href = 'index.html';
+                return;
+            }
+            loadAllCourses();
+        });
+
+        function formatClosingDateDisplay(dateStr) {
+            if (!dateStr) return '-';
+            const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                const bulanMalay = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+                return `${Number(isoMatch[3])} ${bulanMalay[Number(isoMatch[2]) - 1]} ${isoMatch[1]}`;
+            }
+            return dateStr;
+        }
+
+        function autoFormatDateText() {
+            const dateMulaVal = document.getElementById('editor-tarikh-mula').value;
+            const dateTamatVal = document.getElementById('editor-tarikh-tamat').value;
+            const tarikhInput = document.getElementById('editor-tarikh');
+
+            if (!dateMulaVal) return;
+
+            const bulanMalay = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+            const dMula = new Date(dateMulaVal);
+            const dayMula = dMula.getDate();
+            const monthMula = bulanMalay[dMula.getMonth()];
+            const yearMula = dMula.getFullYear();
+
+            if (!dateTamatVal || dateMulaVal === dateTamatVal) {
+                tarikhInput.value = `${dayMula} ${monthMula} ${yearMula}`;
             } else {
-                window.location.href = 'login.html';
+                const dTamat = new Date(dateTamatVal);
+                const dayTamat = dTamat.getDate();
+                const monthTamat = bulanMalay[dTamat.getMonth()];
+                const yearTamat = dTamat.getFullYear();
+
+                if (monthMula === monthTamat && yearMula === yearTamat) {
+                    tarikhInput.value = `${dayMula} - ${dayTamat} ${monthMula} ${yearMula}`;
+                } else if (yearMula === yearTamat) {
+                    tarikhInput.value = `${dayMula} ${monthMula} - ${dayTamat} ${monthTamat} ${yearTamat}`;
+                } else {
+                    tarikhInput.value = `${dayMula} ${monthMula} ${yearMula} - ${dayTamat} ${monthTamat} ${yearTamat}`;
+                }
+            }
+        }
+
+        function previewSelectedImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('img-preview');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    base64ImageString = e.target.result;
+                    preview.src = base64ImageString;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function loadAllCourses() {
+            const container = document.getElementById('all-courses-container');
+            container.innerHTML = `<p style="text-align:center; color:#64748b; width:100%; padding:30px;">Sedang memuatkan senarai kursus...</p>`;
+
+            let apiCourses = [];
+            try {
+                const response = await fetch('/api/kursus?mode=fast');
+                if (response.ok) {
+                    apiCourses = await response.json();
+                } else {
+                    console.error('Ralat API /api/kursus:', await response.text());
+                }
+            } catch (e) {
+                console.warn('Gagal memuatkan kursus daripada backend:', e);
+            }
+
+            let localCourses = [];
+            try {
+                localCourses = JSON.parse(localStorage.getItem('custom_courses')) || [];
+            } catch (e) {}
+
+            if (Array.isArray(apiCourses) && apiCourses.length > 0) {
+                allCurrentCourses = apiCourses;
+            } else if (Array.isArray(localCourses) && localCourses.length > 0) {
+                allCurrentCourses = localCourses.map((c, idx) => ({
+                    ...c,
+                    _isLocalOnly: true,
+                    _localIndex: idx
+                }));
+            } else {
+                allCurrentCourses = [];
+            }
+
+            document.getElementById('total-courses-count').textContent = allCurrentCourses.length;
+            renderAllCourses(allCurrentCourses);
+        }
+
+        function renderAllCourses(coursesList) {
+            const container = document.getElementById('all-courses-container');
+            container.innerHTML = '';
+
+            if (!coursesList || coursesList.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#64748b; width:100%; padding:30px;">Tiada kursus dijumpai.</p>`;
                 return;
             }
 
-            setupNavbar();
-            loadPublishedCoursesDropdown();
-            loadAllApplications();
-            initAdminApplicationsRealtime();
+            coursesList.forEach((item, idx) => {
+                const cachedImg = item.id ? sessionStorage.getItem(`img_${item.id}`) : null;
+                const courseImg = cachedImg || item.gambar_url || 'logo.png';
+                const descText = item.penerangan || '-';
+                const localTag = item._isLocalOnly ? ' &bull; REKOD LAMA (LOCAL)' : '';
+                const tarikhTutupDisplay = formatClosingDateDisplay(item.tarikh_tutup);
 
-            // Tutup dropdown/mobile menu apabila klik di luar
-            document.addEventListener('click', (e) => {
-                const dropdown = document.getElementById('userMenuDropdown');
-                const btn = document.getElementById('userMenuBtn');
-                if (dropdown && btn && !btn.contains(e.target) && !dropdown.contains(e.target)) {
-                    dropdown.classList.remove('show');
-                }
-
-                const navDrawer = document.getElementById('mobile-nav-drawer');
-                const hamburgerBtn = document.getElementById('mobile-menu-btn');
-                if (navDrawer && hamburgerBtn && navDrawer.classList.contains('mobile-open')) {
-                    if (!navDrawer.contains(e.target) && !hamburgerBtn.contains(e.target)) {
-                        closeMobileNav();
-                    }
-                }
-            });
-        });
-
-        /* =========================================================
-           FUNGSI NAVBAR (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
-        function toggleMobileNav() {
-            const navDrawer = document.getElementById('mobile-nav-drawer');
-            const hamburgerIcon = document.getElementById('hamburger-icon');
-            const hamburgerBtn = document.getElementById('mobile-menu-btn');
-            if (!navDrawer) return;
-
-            const isOpen = navDrawer.classList.toggle('mobile-open');
-            hamburgerBtn.setAttribute('aria-expanded', isOpen);
-            if (isOpen) {
-                hamburgerIcon.classList.remove('fa-bars');
-                hamburgerIcon.classList.add('fa-xmark');
-            } else {
-                hamburgerIcon.classList.remove('fa-xmark');
-                hamburgerIcon.classList.add('fa-bars');
-            }
-        }
-
-        function closeMobileNav() {
-            const navDrawer = document.getElementById('mobile-nav-drawer');
-            const hamburgerIcon = document.getElementById('hamburger-icon');
-            const hamburgerBtn = document.getElementById('mobile-menu-btn');
-            if (navDrawer && navDrawer.classList.contains('mobile-open')) {
-                navDrawer.classList.remove('mobile-open');
-                hamburgerBtn.setAttribute('aria-expanded', 'false');
-                hamburgerIcon.classList.remove('fa-xmark');
-                hamburgerIcon.classList.add('fa-bars');
-            }
-        }
-
-        function handleNavSearch() {
-            const inputVal = document.getElementById('top-nav-search-input').value.trim();
-            if (inputVal) {
-                window.location.href = `iklan.html?keyword=${encodeURIComponent(inputVal)}`;
-            }
-        }
-
-        function setupNavbar() {
-            const navContainer = document.getElementById('user-nav-container');
-            if (currentUser && navContainer) {
-                const userPhoto = currentUser.gambar || 'https://via.placeholder.com/150';
-                const userName = currentUser.nama || 'Admin';
-
-                const adminMenuOption = currentUser.role === 'admin' 
-                    ? `<a href="admin_dashboard.html"><i class="fa-solid fa-user-shield"></i> Peranan Admin</a>` 
-                    : '';
-
-                navContainer.innerHTML = `
-                    <div class="user-dropdown-container">
-                        <button id="userMenuBtn" onclick="toggleUserDropdown()" class="user-dropdown-btn">
-                            <img src="${userPhoto}" alt="Avatar" class="user-avatar-small" id="navUserAvatar">
-                            <span>${userName}</span>
-                            <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem;"></i>
-                        </button>
-                        <div id="userMenuDropdown" class="dropdown-menu">
-                            <a href="user_dashboard.html"><i class="fa-solid fa-id-card"></i> User Dashboard</a>
-                            ${adminMenuOption}
-                            <a href="tukar_kata_laluan.html"><i class="fa-solid fa-key"></i> Tukar Kata Laluan</a>
-                            <button onclick="handleLogout()" class="logout-item"><i class="fa-solid fa-right-from-bracket"></i> Log Keluar</button>
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-img-wrapper">
+                        <span class="badge-nus">#${idx + 1} &bull; ${item.bidang || 'UMUM'}${localTag}</span>
+                        <img src="${courseImg}" alt="${item.tajuk}" onerror="this.src='logo.png'">
+                    </div>
+                    <div class="card-body-nus">
+                        <div>
+                            <h3 class="card-title-nus">${item.tajuk}</h3>
+                            <p class="card-desc-nus">${descText}</p>
+                            <div class="card-meta-nus">
+                                <span><i class="fa-regular fa-calendar"></i> ${item.tarikh || '-'}</span>
+                                <span><i class="fa-solid fa-hourglass-end" style="color: #dc2626;"></i> Tutup: ${tarikhTutupDisplay}</span>
+                                <span><i class="fa-solid fa-location-dot"></i> ${item.tempat || '-'}</span>
+                                <span><i class="fa-regular fa-clock"></i> ${item.masa || '-'}</span>
+                            </div>
+                        </div>
+                        <div class="admin-controls-card">
+                            <button class="btn-card-edit" type="button"><i class="fa-solid fa-pen"></i> Edit</button>
+                            <button class="btn-card-delete" type="button"><i class="fa-solid fa-trash"></i> Padam</button>
                         </div>
                     </div>
                 `;
-            }
+
+                card.querySelector('.btn-card-edit').addEventListener('click', () => triggerEditCourse(item));
+                card.querySelector('.btn-card-delete').addEventListener('click', () => handleDeleteCourse(item));
+                container.appendChild(card);
+
+                if (item.id && !cachedImg && (!item.gambar_url || item.gambar_url === 'logo.png')) {
+                    fetch(`/api/kursus/${encodeURIComponent(item.id)}/gambar`)
+                        .then(r => r.ok ? r.json() : null)
+                        .then(data => {
+                            if (data && data.gambar_url && data.gambar_url !== 'logo.png') {
+                                const imgEl = card.querySelector('img');
+                                if (imgEl) imgEl.src = data.gambar_url;
+                                item.gambar_url = data.gambar_url;
+                                try {
+                                    sessionStorage.setItem(`img_${item.id}`, data.gambar_url);
+                                } catch (e) {}
+                            }
+                        })
+                        .catch(() => {});
+                }
+            });
         }
 
-        function toggleUserDropdown() {
-            const dropdown = document.getElementById('userMenuDropdown');
-            if (dropdown) {
-                dropdown.classList.toggle('show');
-            }
+        function filterAllCourses() {
+            const keyword = document.getElementById('search-edit-keyword').value.toLowerCase().trim();
+            const bidang = document.getElementById('search-edit-bidang').value;
+
+            const filtered = allCurrentCourses.filter(course => {
+                const matchesKeyword = !keyword ||
+                    (course.tajuk && course.tajuk.toLowerCase().includes(keyword)) ||
+                    (course.penerangan && course.penerangan.toLowerCase().includes(keyword)) ||
+                    (course.tempat && course.tempat.toLowerCase().includes(keyword));
+                const matchesBidang = !bidang || (course.bidang && course.bidang.toUpperCase() === bidang.toUpperCase());
+                return matchesKeyword && matchesBidang;
+            });
+
+            renderAllCourses(filtered);
         }
 
-        function handleLogout() {
-            sessionStorage.removeItem('user');
-            localStorage.removeItem('user');
-            window.location.href = 'login.html';
-        }
+        async function handleAdminSaveCourse(e) {
+            e.preventDefault();
+            const id = document.getElementById('editor-course-id').value;
+            const tajuk = document.getElementById('editor-tajuk').value.trim();
+            const bidang = document.getElementById('editor-bidang').value;
+            const tarikh = document.getElementById('editor-tarikh').value.trim();
+            const dateMulaVal = document.getElementById('editor-tarikh-mula').value;
+            const dateTamatVal = document.getElementById('editor-tarikh-tamat').value;
+            const tarikh_tutup = document.getElementById('editor-tarikh-tutup').value;
+            const masa = document.getElementById('editor-masa').value.trim();
+            const tempat = document.getElementById('editor-tempat').value.trim();
+            const penerangan = document.getElementById('editor-penerangan').value.trim();
+            const objektif = document.getElementById('editor-objektif').value.trim();
+            const penyelaras_nama = document.getElementById('editor-penyelaras-nama').value.trim();
+            const penyelaras_emel = document.getElementById('editor-penyelaras-emel').value.trim();
+            const penyelaras_telefon = document.getElementById('editor-penyelaras-telefon').value.trim();
+            const urlImgInput = document.getElementById('editor-gambar-url').value.trim();
 
-        /* =========================================================
-           FUNGSI REALTIME & PENGURUSAN PERMOHONAN
-           ========================================================= */
-        function initAdminApplicationsRealtime() {
-            if (!!window.EventSource) {
-                const eventSource = new EventSource('/api/events');
+            const finalGambarUrl = base64ImageString || urlImgInput || 'logo.png';
 
-                eventSource.onmessage = function(e) {
-                    try {
-                        const data = JSON.parse(e.data);
-                        if (data.type === 'APPLICATION_UPDATED') {
-                            loadAllApplications();
-                        }
-                        if (data.type === 'COURSE_UPDATED') {
-                            loadPublishedCoursesDropdown();
-                        }
-                    } catch (err) {
-                        console.error("Ralat SSE Parse:", err);
-                    }
-                };
-
-                eventSource.onerror = function(err) {
-                    console.warn("Ralat sambungan SSE Realtime:", err);
-                };
-            }
-        }
-
-        async function loadPublishedCoursesDropdown() {
-            const selectEl = document.getElementById('filter-kursus-app');
-            if (!selectEl) return;
+            const payload = {
+                tajuk,
+                bidang: bidang || "PEMBANGUNAN DIRI DAN SAHSIAH",
+                tarikh,
+                tarikh_mula: dateMulaVal,
+                tarikh_tamat: dateTamatVal,
+                tarikh_tutup: tarikh_tutup || null,
+                masa,
+                tempat,
+                penerangan,
+                objektif,
+                penyelaras_nama,
+                penyelaras_emel,
+                penyelaras_telefon,
+                gambar_url: finalGambarUrl
+            };
 
             try {
-                const res = await fetch('/api/kursus?mode=fast');
+                const method = id ? 'PUT' : 'POST';
+                const url = id ? `/api/kursus/${encodeURIComponent(id)}` : '/api/kursus';
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
                 if (res.ok) {
-                    const courses = await res.json();
-                    const currentVal = selectEl.value;
-                    selectEl.innerHTML = '<option value="">-- Semua Kursus Diterbitkan --</option>';
-
-                    courses.forEach(course => {
-                        if (course.tajuk) {
-                            const option = document.createElement('option');
-                            option.value = course.tajuk;
-                            option.textContent = course.tajuk;
-                            selectEl.appendChild(option);
-                        }
-                    });
-
-                    if (currentVal) selectEl.value = currentVal;
+                    if (id) sessionStorage.removeItem(`img_${id}`);
+                    sessionStorage.removeItem('cached_courses_light');
+                    alert(id ? 'Kursus berjaya dikemas kini di pangkalan data!' : 'Kursus baharu berjaya ditambah ke pangkalan data!');
+                    resetEditorForm();
+                    loadAllCourses();
+                } else {
+                    const errData = await res.json();
+                    alert('Gagal menyimpan kursus: ' + (errData.error || 'Ralat tidak diketahui'));
                 }
             } catch (err) {
-                console.error('Gagal memuatkan senarai kursus diterbitkan:', err);
+                alert('Ralat ketersambungan server backend: ' + err.message);
             }
         }
 
-        function updateSummaryCounters(appList) {
-            const total = appList.length;
-            const lulus = appList.filter(item => item.status === 'Berjaya' || item.status === 'Lulus').length;
-            const proses = appList.filter(item => item.status !== 'Berjaya' && item.status !== 'Lulus' && item.status !== 'Tidak Berjaya').length;
+        async function triggerEditCourse(item) {
+            let fullItem = item;
 
-            const elTotal = document.getElementById('summary-total');
-            const elLulus = document.getElementById('summary-lulus');
-            const elProses = document.getElementById('summary-proses');
+            if (item.id && !item._isLocalOnly) {
+                try {
+                    const res = await fetch('/api/kursus');
+                    if (res.ok) {
+                        const allFull = await res.json();
+                        const found = allFull.find(c => String(c.id) === String(item.id));
+                        if (found) fullItem = found;
+                    }
+                } catch (e) {
+                    console.warn('Gagal mendapatkan butiran penuh kursus:', e);
+                }
+            }
 
-            if (elTotal) elTotal.innerText = total;
-            if (elLulus) elLulus.innerText = lulus;
-            if (elProses) elProses.innerText = proses;
+            document.getElementById('editor-course-id').value = (!fullItem._isLocalOnly && fullItem.id) ? fullItem.id : '';
+            document.getElementById('editor-tajuk').value = fullItem.tajuk || '';
+            document.getElementById('editor-bidang').value = fullItem.bidang || 'PEMBANGUNAN DIRI DAN SAHSIAH';
+            document.getElementById('editor-tarikh').value = fullItem.tarikh || '';
+            document.getElementById('editor-tarikh-mula').value = fullItem.tarikh_mula || '';
+            document.getElementById('editor-tarikh-tamat').value = fullItem.tarikh_tamat || '';
+            document.getElementById('editor-tarikh-tutup').value = fullItem.tarikh_tutup ? String(fullItem.tarikh_tutup).split('T')[0] : '';
+            document.getElementById('editor-masa').value = fullItem.masa || '';
+            document.getElementById('editor-tempat').value = fullItem.tempat || '';
+            document.getElementById('editor-penerangan').value = fullItem.penerangan || '';
+            document.getElementById('editor-objektif').value = fullItem.objektif || '';
+            document.getElementById('editor-penyelaras-nama').value = fullItem.penyelaras_nama || '';
+            document.getElementById('editor-penyelaras-emel').value = fullItem.penyelaras_emel || '';
+            document.getElementById('editor-penyelaras-telefon').value = fullItem.penyelaras_telefon || '';
+            document.getElementById('editor-gambar-url').value = fullItem.gambar_url || '';
+
+            if (fullItem.gambar_url && fullItem.gambar_url !== 'logo.png') {
+                const preview = document.getElementById('img-preview');
+                preview.src = fullItem.gambar_url;
+                preview.style.display = 'block';
+            } else {
+                document.getElementById('img-preview').style.display = 'none';
+            }
+
+            base64ImageString = "";
+            document.getElementById('btn-save-editor').innerHTML = fullItem._isLocalOnly
+                ? '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Migrasi ke Pangkalan Data'
+                : '<i class="fa-solid fa-pen-to-square"></i> Kemas Kini Kursus';
+            document.getElementById('admin-editor-section').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function renderApplicationsRows(listToRender) {
-            const tbody = document.getElementById('fullAdminApplicationsTableBody');
-            if (!tbody) return;
-            tbody.innerHTML = '';
+        async function handleDeleteCourse(item) {
+            if (!confirm('Adakah anda pasti mahu memadam kursus ini?')) return;
 
-            if (!listToRender || listToRender.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:#64748b;">Tiada rekod permohonan ditemui.</td></tr>';
+            if (item._isLocalOnly) {
+                try {
+                    const localCourses = JSON.parse(localStorage.getItem('custom_courses')) || [];
+                    localCourses.splice(item._localIndex, 1);
+                    localStorage.setItem('custom_courses', JSON.stringify(localCourses));
+                    alert('Kursus berjaya dipadam daripada storan tempatan!');
+                    loadAllCourses();
+                } catch (e) {
+                    alert('Gagal memadam kursus dari storan tempatan.');
+                }
                 return;
             }
 
-            listToRender.forEach((item, index) => {
-                let statusBadge = '';
-                if (item.status === 'Berjaya' || item.status === 'Lulus') {
-                    statusBadge = '<span class="status-pill status-lulus">Lulus</span>';
-                } else if (item.status === 'Tidak Berjaya') {
-                    statusBadge = '<span class="status-pill status-tidak-lulus">Tidak Lulus</span>';
-                } else {
-                    statusBadge = '<span class="status-pill status-proses">Dalam Proses</span>';
-                }
-
-                let formattedDate = item.created_at ? new Date(item.created_at).toLocaleDateString('ms-MY') : '-';
-                let ulasanSemasa = item.ulasan_admin || item.ulasan || '';
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${index + 1}</td>
-                    <td>
-                        <span style="color:#222222; font-weight:400;">${item.nama_pemohon || item.nama || '-'}</span><br>
-                        <small style="color:#64748b;">IC: ${item.ic || item.user_ic || '-'}</small>
-                    </td>
-                    <td>
-                        ${item.jawatan || '-'}<br>
-                        <small style="color:#64748b;">${item.jabatan || '-'}</small>
-                    </td>
-                    <td>
-                        <span style="color:#0b3c5d; font-weight:400;">${item.kod_kursus || ''}</span> ${item.nama_kursus || item.kursus || '-'}
-                    </td>
-                    <td>${formattedDate}</td>
-                    <td>${statusBadge}</td>
-                    <td>
-                        <div class="ulasan-box">
-                            <textarea id="ulasan_${item.id}" class="input-ulasan" rows="2" placeholder="Tulis ulasan admin...">${ulasanSemasa}</textarea>
-                            <button class="btn-save-ulasan" onclick="saveAdminUlasan('${item.id}')" title="Simpan Ulasan">
-                                <i class="fa-solid fa-floppy-disk"></i> Simpan
-                            </button>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="action-btn-group">
-                            <button class="btn-approve" onclick="updateAppStatus('${item.id}', 'Berjaya')" title="Luluskan"><i class="fa-solid fa-check"></i></button>
-                            <button class="btn-reject" onclick="updateAppStatus('${item.id}', 'Tidak Berjaya')" title="Tolak"><i class="fa-solid fa-xmark"></i></button>
-                            <button class="btn-delete-app" onclick="deleteUserApp('${item.id}')" title="Padam"><i class="fa-solid fa-trash"></i></button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function filterApplicationsTable() {
-            const selectedKursus = (document.getElementById('filter-kursus-app')?.value || '').toLowerCase().trim();
-            const statusFilter = document.getElementById('filter-status-app')?.value || '';
-
-            const filtered = cachedAppList.filter(item => {
-                const kursus = (item.nama_kursus || item.kursus || '').toLowerCase().trim();
-                const matchKursus = !selectedKursus || kursus === selectedKursus;
-
-                let matchStatus = true;
-                if (statusFilter === 'Berjaya') {
-                    matchStatus = (item.status === 'Berjaya' || item.status === 'Lulus');
-                } else if (statusFilter === 'Tidak Berjaya') {
-                    matchStatus = (item.status === 'Tidak Berjaya');
-                } else if (statusFilter === 'Dalam Proses') {
-                    matchStatus = (item.status !== 'Berjaya' && item.status !== 'Lulus' && item.status !== 'Tidak Berjaya');
-                }
-
-                return matchKursus && matchStatus;
-            });
-
-            renderApplicationsRows(filtered);
-        }
-
-        async function loadAllApplications() {
-            const tbody = document.getElementById('fullAdminApplicationsTableBody');
-
-            try {
-                const res = await fetch('/api/admin/applications');
-                let appList = [];
-                
-                if (res.ok) {
-                    appList = await res.json();
-                }
-
-                if (appList && appList.length > 0) {
-                    localStorage.setItem('all_global_applications', JSON.stringify(appList));
-                } else {
-                    appList = JSON.parse(localStorage.getItem('all_global_applications')) || [];
-                }
-
-                cachedAppList = appList;
-                updateSummaryCounters(cachedAppList);
-                filterApplicationsTable();
-            } catch (err) {
-                if (tbody) {
-                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#dc2626; padding:25px;">Ralat memuatkan data daripada pelayan.</td></tr>';
-                }
-            }
-        }
-
-        async function saveAdminUlasan(id) {
-            const textarea = document.getElementById(`ulasan_${id}`);
-            const ulasanText = textarea ? textarea.value.trim() : '';
-
-            try {
-                const res = await fetch(`/api/admin/applications/${id}/ulasan`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ulasan_admin: ulasanText, ulasan: ulasanText })
-                });
-
-                if (!res.ok) {
-                    const errData = await res.json().catch(() => ({}));
-                    throw new Error(errData.error || 'Gagal menyimpan ulasan ke pelayan.');
-                }
-
-                let allGlobalApps = JSON.parse(localStorage.getItem('all_global_applications')) || [];
-                const appIndex = allGlobalApps.findIndex(a => String(a.id) === String(id));
-                if (appIndex !== -1) {
-                    allGlobalApps[appIndex].ulasan_admin = ulasanText;
-                    allGlobalApps[appIndex].ulasan = ulasanText;
-                    localStorage.setItem('all_global_applications', JSON.stringify(allGlobalApps));
-
-                    const userIc = allGlobalApps[appIndex].ic || allGlobalApps[appIndex].user_ic;
-                    if (userIc) {
-                        let userKey = 'user_applications_' + userIc;
-                        let userApps = JSON.parse(localStorage.getItem(userKey)) || [];
-                        const userAppIdx = userApps.findIndex(a => String(a.id) === String(id));
-                        if (userAppIdx !== -1) {
-                            userApps[userAppIdx].ulasan_admin = ulasanText;
-                            userApps[userAppIdx].ulasan = ulasanText;
-                            localStorage.setItem(userKey, JSON.stringify(userApps));
-                        }
+            if (item.id) {
+                try {
+                    const res = await fetch(`/api/kursus/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        sessionStorage.removeItem(`img_${item.id}`);
+                        sessionStorage.removeItem('cached_courses_light');
+                        alert('Kursus berjaya dipadam daripada pangkalan data!');
+                        loadAllCourses();
+                    } else {
+                        const errData = await res.json();
+                        alert('Gagal memadam kursus dari server: ' + (errData.error || 'Ralat tidak diketahui'));
                     }
+                } catch (e) {
+                    alert('Ralat sambungan semasa memadam kursus: ' + e.message);
                 }
-
-                alert('Ulasan admin berjaya disimpan!');
-                loadAllApplications();
-            } catch (err) {
-                alert('Ralat menyimpan ulasan: ' + err.message);
             }
         }
 
-        async function updateAppStatus(id, newStatus) {
-            const textarea = document.getElementById(`ulasan_${id}`);
-            const ulasanText = textarea ? textarea.value.trim() : '';
-
-            try {
-                const res = await fetch(`/api/admin/applications/${id}/status`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ status: newStatus, ulasan_admin: ulasanText, ulasan: ulasanText })
-                });
-
-                if (!res.ok) {
-                    const errData = await res.json().catch(() => ({}));
-                    throw new Error(errData.error || 'Gagal mengemaskini status di pelayan.');
-                }
-
-                let allGlobalApps = JSON.parse(localStorage.getItem('all_global_applications')) || [];
-                const appIndex = allGlobalApps.findIndex(a => String(a.id) === String(id));
-                if (appIndex !== -1) {
-                    allGlobalApps[appIndex].status = newStatus;
-                    if (ulasanText) {
-                        allGlobalApps[appIndex].ulasan_admin = ulasanText;
-                        allGlobalApps[appIndex].ulasan = ulasanText;
-                    }
-                    localStorage.setItem('all_global_applications', JSON.stringify(allGlobalApps));
-                    
-                    const userIc = allGlobalApps[appIndex].ic || allGlobalApps[appIndex].user_ic;
-                    if (userIc) {
-                        let userKey = 'user_applications_' + userIc;
-                        let userApps = JSON.parse(localStorage.getItem(userKey)) || [];
-                        const userAppIdx = userApps.findIndex(a => String(a.id) === String(id));
-                        if (userAppIdx !== -1) {
-                            userApps[userAppIdx].status = newStatus;
-                            if (ulasanText) {
-                                userApps[userAppIdx].ulasan_admin = ulasanText;
-                                userApps[userAppIdx].ulasan = ulasanText;
-                            }
-                            localStorage.setItem(userKey, JSON.stringify(userApps));
-                        }
-                    }
-                }
-
-                alert('Status permohonan berjaya dikemaskini!');
-                loadAllApplications();
-            } catch (err) {
-                alert('Ralat: ' + err.message);
-            }
-        }
-
-        async function deleteUserApp(id) {
-            if (!confirm('Pasti mahu memadam permohonan ini?')) return;
-            try {
-                const res = await fetch(`/api/admin/applications/${id}`, { method: 'DELETE' });
-                if (!res.ok) {
-                    const errData = await res.json().catch(() => ({}));
-                    throw new Error(errData.error || 'Gagal memadam rekod.');
-                }
-
-                let allGlobalApps = JSON.parse(localStorage.getItem('all_global_applications')) || [];
-                allGlobalApps = allGlobalApps.filter(a => String(a.id) !== String(id));
-                localStorage.setItem('all_global_applications', JSON.stringify(allGlobalApps));
-
-                alert('Permohonan berjaya dipadam!');
-                loadAllApplications();
-            } catch (err) {
-                alert('Ralat: ' + err.message);
-            }
+        function resetEditorForm() {
+            document.getElementById('editor-course-id').value = '';
+            document.getElementById('admin-course-form').reset();
+            document.getElementById('img-preview').style.display = 'none';
+            base64ImageString = "";
+            document.getElementById('btn-save-editor').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Kursus';
         }
     </script>
 </body>
 </html>
-```[cite: 2, 4]
+```[cite: 1]

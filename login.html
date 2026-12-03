@@ -720,8 +720,31 @@
                         if (data.user && role === 'admin') {
                             data.user.bahagian = bahagian;
                         }
-                        sessionStorage.setItem('user', JSON.stringify(data.user));
-                        localStorage.setItem('user', JSON.stringify(data.user));
+
+                        // Buang gambar Base64 yang besar supaya tidak melebihi had kuota 5MB browser
+                        if (data.user && data.user.gambar) {
+                            delete data.user.gambar;
+                        }
+
+                        localStorage.removeItem('user');
+                        sessionStorage.removeItem('user');
+
+                        try {
+                            sessionStorage.setItem('user', JSON.stringify(data.user));
+                            localStorage.setItem('user', JSON.stringify(data.user));
+                        } catch (storageErr) {
+                            console.warn('Storage penuh, menyimpan data minimum:', storageErr);
+                            const minimalUser = {
+                                id: data.user.id,
+                                nama: data.user.nama,
+                                ic: data.user.ic,
+                                email: data.user.email,
+                                role: data.user.role,
+                                bahagian: data.user.bahagian || null
+                            };
+                            sessionStorage.setItem('user', JSON.stringify(minimalUser));
+                            localStorage.setItem('user', JSON.stringify(minimalUser));
+                        }
 
                         if (data.user && data.user.role === 'admin') {
                             window.location.href = 'index.html';
