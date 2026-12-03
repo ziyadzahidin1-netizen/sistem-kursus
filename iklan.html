@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jenis & Iklan Kursus Terkini</title>
+    <title>Jenis & Iklan Kursus Terkini - MOSTI</title>
     
     <!-- Pautan ke Fail CSS Asing -->
     <link rel="stylesheet" href="style.css">
     
-    <!-- Google Fonts: Dimuatkan tanpa menyekat paparan halaman (Non-Render-Blocking) -->
+    <!-- Google Fonts: Roboto & Open Sans (Tipografi Minimalis & Nipis seperti Gambar Rujukan) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     </noscript>
 
     <!-- FontAwesome: Dimuatkan secara asynchronous -->
@@ -23,28 +23,78 @@
     </noscript>
     
     <style>
-        /* ASAS FONT KORPORAT NIPIS */
+        /* =========================================================
+           TIPOGRAFI UTAMA & VIBES MINIMALIS (GAYA GAMBAR RUJUKAN)
+           ========================================================= */
         body, button, input, select, textarea {
-            font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+            font-family: 'Roboto', 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
             -webkit-font-smoothing: antialiased;
         }
 
-        .section-title h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
-            font-size: 1.6rem !important;
-            font-weight: 600 !important;
-            color: #0c2847 !important;
-            letter-spacing: -0.5px !important;
-            margin: 0 0 20px 0 !important;
+        body {
+            background-color: #f3f5f8 !important;
+            color: #333333 !important;
+            margin: 0;
+            padding: 0;
         }
 
-        /* HEADER DUA BARIS */
+        /* =========================================================
+           BAR UTILITI GELAP PALING ATAS (SAMA SEPERTI SEJARAH_PERMOHONAN)
+           ========================================================= */
+        .kpt-top-utility-bar {
+            background-color: #0b1633;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 50px;
+            font-size: 0.85rem;
+        }
+
+        .utility-left, .utility-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .kpt-top-utility-bar a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: color 0.2s ease, transform 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .kpt-top-utility-bar a:hover {
+            color: #ef7c00;
+            transform: scale(1.1);
+        }
+
+        .utility-divider {
+            width: 1px;
+            height: 14px;
+            background-color: rgba(255, 255, 255, 0.25);
+            margin: 0 2px;
+        }
+
+        .lang-flag {
+            width: 20px;
+            height: 14px;
+            object-fit: cover;
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* =========================================================
+           GAYA NAVBAR (SAMA SEPERTI SEJARAH_PERMOHONAN)
+           ========================================================= */
         .navbar-header-container {
-            background-color: #0c2847 !important;
-            border-bottom: 1px solid #002b58;
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #e2e8f0;
             position: sticky;
             top: 0;
             z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
 
         .header-top-row {
@@ -52,7 +102,8 @@
             justify-content: space-between;
             align-items: center;
             padding: 10px 50px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid #f1f5f9;
+            background-color: #08082c;
         }
 
         .logo {
@@ -74,7 +125,7 @@
             text-transform: uppercase;
             color: #ffffff;
             line-height: 1.15;
-            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid #cbd5e1;
             padding-left: 12px;
         }
 
@@ -82,7 +133,7 @@
             font-size: 0.65rem;
             letter-spacing: 0.5px;
             font-weight: 300;
-            color: #cbd5e1;
+            color: #fcfeff;
         }
 
         .header-english-title {
@@ -103,8 +154,49 @@
         .header-top-right {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 12px;
             font-size: 0.85rem;
+        }
+
+        .top-auth-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .top-auth-link:hover {
+            background: #ef7c00;
+            border-color: #ef7c00;
+            color: #ffffff;
+        }
+
+        .mobile-hamburger-btn {
+            display: none;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #003d7c;
+            width: 38px;
+            height: 38px;
+            border-radius: 6px;
+            font-size: 1.15rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .mobile-hamburger-btn:hover {
+            background: #ef7c00;
+            border-color: #ef7c00;
+            color: #ffffff;
         }
 
         .header-bottom-nav {
@@ -128,7 +220,7 @@
             color: #334155;
             text-decoration: none;
             font-size: 0.9rem;
-            font-weight: 300;
+            font-weight: 400;
             padding: 12px 0;
             display: inline-block;
             transition: all 0.2s ease;
@@ -137,7 +229,7 @@
 
         .nav-links-sub a:hover, .nav-links-sub a.active {
             color: #003d7c;
-            font-weight: 400;
+            font-weight: 600;
         }
 
         .nav-links-sub a.active::after, .nav-links-sub a:hover::after {
@@ -190,33 +282,34 @@
             color: #003d7c;
         }
 
+        /* User Dropdown */
         .user-dropdown-container {
             position: relative;
             display: inline-block;
         }
         .user-dropdown-btn {
-            background: transparent;
+            background: #09042f;
             color: #ffffff;
-            border: none;
+            border: 1px solid #24426a;
             font-size: 0.88rem;
             font-weight: 400;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
             transition: background 0.2s ease;
         }
         .user-dropdown-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.18) !important;
         }
         .user-avatar-small {
             width: 28px;
             height: 28px;
             border-radius: 50%;
             object-fit: cover;
-            border: 1px solid #ffffff;
+            border: 1px solid #cbd5e1;
         }
         .dropdown-menu {
             display: none;
@@ -229,7 +322,7 @@
             box-shadow: 0 8px 20px rgba(0,0,0,0.15);
             border-radius: 8px;
             overflow: hidden;
-            z-index: 1000;
+            z-index: 1001;
             border: 1px solid #e2e8f0;
         }
         .dropdown-menu.show {
@@ -262,59 +355,464 @@
             background-color: #fef2f2;
         }
 
+        /* =========================================================
+           BANNER HALUS DI BAWAH NAVBAR (YANG DIBULATKAN)
+           ========================================================= */
+        .nus-top-banner-strip {
+            width: 100%;
+            height: 54px;
+            background: linear-gradient(90deg, rgba(6, 20, 46, 0.88) 0%, rgba(12, 45, 95, 0.80) 55%, rgba(6, 20, 46, 0.92) 100%),
+                        url('blue.jpg') center center / cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 50px;
+            box-sizing: border-box;
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 300;
+            letter-spacing: 0.2px;
+        }
+
+        /* =========================================================
+           SUSUN ATUR DESKTOP & VIBES GAMBAR RUJUKAN (MINIMALIS)
+           ========================================================= */
+        .container.page-wrapper {
+            width: 100% !important;
+            max-width: 1520px !important;
+            margin: 0 auto !important;
+            padding: 26px 50px 70px 50px !important;
+            box-sizing: border-box !important;
+        }
+
+        .nus-page-header-row {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 26px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .section-title {
+            text-align: left !important;
+            margin: 0 !important;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .section-title h2 {
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-size: 2.2rem !important;
+            font-weight: 300 !important;
+            color: #333333 !important;
+            letter-spacing: -0.5px !important;
+            line-height: 1.2 !important;
+            margin: 0 0 8px 0 !important;
+        }
+
+        .section-title p {
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-size: 1rem !important;
+            font-weight: 300 !important;
+            color: #555555 !important;
+            line-height: 1.5 !important;
+            margin: 0 !important;
+        }
+
+        .nus-header-right-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            width: 490px;
+            max-width: 490px;
+            flex-shrink: 0;
+        }
+
+        /* KAD PUTIH STATISTIK SEIMBANG & KEMAS */
+        .iklan-stats-card-box {
+            width: 100%;
+            min-height: 82px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            align-items: center;
+            text-align: center;
+        }
+
+        .iklan-stats-card-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 4px;
+        }
+
+        .iklan-stats-card-item:not(:last-child) {
+            border-right: 1px solid #f1f5f9;
+        }
+
+        .iklan-stats-card-num {
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-size: 1.3rem;
+            font-weight: 400;
+            line-height: 1.15;
+            margin: 0 0 3px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .iklan-stats-card-num.blue {
+            color: #003d7c;
+        }
+
+        .iklan-stats-card-num.orange {
+            color: #ef7c00;
+        }
+
+        .iklan-stats-card-label {
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-size: 0.72rem;
+            font-weight: 300;
+            color: #555555;
+            line-height: 1.2;
+        }
+
+        .nus-quick-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .nus-orange-link {
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            color: #ef7c00;
+            font-size: 0.9rem;
+            font-weight: 300;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s ease;
+        }
+
+        .nus-orange-link:hover {
+            color: #0b3c5d;
+            text-decoration: underline;
+        }
+
+        /* SUSUN ATUR UTAMA DESKTOP: SIDEBAR + KANDUNGAN LEBAR PENUH */
+        .courses-page-layout {
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 32px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        /* SIDEBAR KATEGORI / BIDANG KURSUS (KOTAK PUTIH BERSEGI TAJAM) */
+        .category-sidebar {
+            width: 315px !important;
+            min-width: 315px !important;
+            flex-shrink: 0 !important;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0px;
+            padding: 24px 22px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02);
+            box-sizing: border-box;
+        }
+
+        .category-sidebar-title {
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-size: 1.25rem;
+            font-weight: 300;
+            color: #333333;
+            margin: 0 0 16px 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .category-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .category-item-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: transparent;
+            border: none;
+            padding: 9px 10px;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 0px;
+            transition: all 0.2s ease;
+            gap: 10px;
+        }
+
+        .category-item-btn:hover {
+            background-color: #f8fafc;
+        }
+
+        .category-item-btn.active {
+            background-color: #f1f5f9;
+        }
+
+        .category-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .category-item-left i {
+            color: #0b3c5d;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .category-item-name {
+            color: #444444;
+            font-size: 0.82rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.2px;
+        }
+
+        .category-item-btn:hover .category-item-name,
+        .category-item-btn.active .category-item-name {
+            color: #0b3c5d;
+            font-weight: 500;
+        }
+
+        .category-count-badge {
+            background-color: #0b3c5d;
+            color: #ffffff;
+            font-size: 0.74rem;
+            font-weight: 400;
+            padding: 2px 8px;
+            border-radius: 0px;
+            min-width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .category-item-btn.active .category-count-badge {
+            background-color: #ef7c00;
+        }
+
+        /* BAHAGIAN KANAN: MEMENUHI BAKI RUANG DESKTOP */
+        .courses-main-area {
+            flex: 1 1 auto !important;
+            width: calc(100% - 347px) !important;
+            min-width: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        .courses-top-toolbar {
+            display: flex !important;
+            justify-content: flex-end !important;
+            align-items: center !important;
+            flex-wrap: wrap;
+            gap: 18px;
+            width: 100% !important;
+            margin-bottom: 20px;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .view-mode-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.88rem;
+            color: #555555;
+            font-weight: 300;
+        }
+
+        .view-mode-btn {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            color: #64748b;
+            padding: 6px 9px;
+            cursor: pointer;
+            border-radius: 0px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .view-mode-btn:hover, .view-mode-btn.active {
+            color: #0b3c5d;
+            background-color: #f8fafc;
+            border-color: #0b3c5d;
+        }
+
+        .pagination-controls {
+            display: inline-flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 0px;
+            overflow: hidden;
+        }
+
+        .page-btn {
+            background: #ffffff;
+            border: none;
+            border-right: 1px solid #e2e8f0;
+            color: #0b3c5d;
+            padding: 7px 13px;
+            font-size: 0.84rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .page-btn:last-child {
+            border-right: none;
+        }
+
+        .page-btn:hover:not(:disabled):not(.active) {
+            background-color: #f8fafc;
+        }
+
+        .page-btn.active {
+            background-color: #0b3c5d;
+            color: #ffffff;
+            font-weight: 400;
+        }
+
+        .page-btn:disabled {
+            color: #94a3b8;
+            cursor: not-allowed;
+            background-color: #f8fafc;
+        }
+
         .badge-new {
             position: absolute;
             top: 15px;
             left: 15px;
-            background-color: #000000;
+            background-color: #08082c;
             color: #ffffff;
             font-size: 0.65rem;
-            font-weight: 700;
-            padding: 3px 8px;
+            font-weight: 400;
+            padding: 4px 9px;
             border-radius: 0;
             text-transform: uppercase;
             z-index: 2;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
         }
 
-        /* SUSUNAN GRID TEPAT 3 KAD SEBARIS */
+        /* OVERRIDE CAROUSEL WRAPPER & GRID SUPAYA 3 KAD SEBARIS LUAS & KEMAS */
         .carousel-wrapper-container {
             position: relative;
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
         }
 
         .cards-carousel-container {
             display: grid !important;
-            grid-template-columns: repeat(3, 1fr) !important;
-            gap: 25px !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 24px !important;
             width: 100% !important;
-            padding: 15px 15px 40px 15px;
-            box-sizing: border-box;
-            overflow-x: visible !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 0 20px 0 !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
         }
 
+        /* PAPARAN LIST (APABILA IKON LIST DIKLIK) */
+        .cards-carousel-container.list-view {
+            grid-template-columns: 1fr !important;
+        }
+
+        .cards-carousel-container.list-view .card-ad-style {
+            flex-direction: row !important;
+            align-items: stretch !important;
+        }
+
+        .cards-carousel-container.list-view .card-ad-image-box {
+            width: 280px !important;
+            height: auto !important;
+            min-height: 220px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .cards-carousel-container.list-view .card-ad-content {
+            align-items: flex-start !important;
+            text-align: left !important;
+            padding: 25px 30px !important;
+        }
+
+        .cards-carousel-container.list-view .card-ad-title {
+            padding: 0 !important;
+        }
+
+        .cards-carousel-container.list-view .card-ad-info-list {
+            align-items: flex-start !important;
+        }
+
+        .cards-carousel-container.list-view .card-ad-info-item {
+            justify-content: flex-start !important;
+        }
+
+        .cards-carousel-container.list-view .card-ad-actions {
+            justify-content: flex-start !important;
+        }
+
+        /* KAD KURSUS: KOTAK PUTIH BERSEGI TAJAM & TIPOGRAFI NIPIS MINIMALIS */
         .card-ad-style {
             width: 100% !important;
-            max-width: 100% !important;
+            min-width: 0 !important;
+            max-width: none !important;
             background: #ffffff;
-            border-radius: 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e2e8f0;
-            display: flex;
-            flex-direction: column;
+            border-radius: 0px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e5e7eb;
+            display: flex !important;
+            flex-direction: column !important;
             position: relative;
             overflow: hidden;
-            box-sizing: border-box;
-            margin: 0;
+            box-sizing: border-box !important;
+            margin: 0 !important;
             content-visibility: auto;
             contain-intrinsic-size: 460px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-ad-style:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
         }
 
         .card-ad-image-box {
             width: 100%;
-            height: 240px;
+            height: 235px;
             background-color: #0b1d33;
             display: flex;
             align-items: center;
@@ -332,7 +830,7 @@
         }
 
         .card-ad-content {
-            padding: 35px 25px 25px 25px;
+            padding: 26px 24px 24px 24px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -341,29 +839,33 @@
         }
 
         .card-ad-title {
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #0f172a;
-            line-height: 1.35;
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-size: 1.18rem;
+            font-weight: 400;
+            color: #222222;
+            line-height: 1.45;
             margin-bottom: 8px;
-            padding: 0 10px;
+            padding: 0 4px;
+            word-break: break-word;
         }
 
         .card-ad-desc {
-            font-size: 0.8rem;
-            color: #94a3b8;
-            margin-bottom: 25px;
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: #666666;
+            margin-bottom: 20px;
+            line-height: 1.55;
         }
 
         .card-ad-info-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
             width: 100%;
-            font-size: 0.78rem;
-            color: #475569;
-            margin-bottom: 25px;
+            font-size: 0.84rem;
+            font-weight: 300;
+            color: #444444;
+            margin-bottom: 22px;
             align-items: center;
         }
 
@@ -375,8 +877,8 @@
         }
 
         .card-ad-info-item i {
-            color: #475569;
-            font-size: 0.8rem;
+            color: #0b3c5d;
+            font-size: 0.84rem;
         }
 
         .card-ad-actions {
@@ -388,14 +890,14 @@
         }
 
         .btn-card-ad-apply {
-            min-width: 100px;
-            background-color: #ffffff !important;
-            color: #475569 !important;
-            border: 1px solid #cbd5e1 !important;
-            padding: 6px 18px !important;
+            min-width: 105px;
+            background-color: #0b3c5d !important;
+            color: #ffffff !important;
+            border: 1px solid #0b3c5d !important;
+            padding: 7px 18px !important;
             border-radius: 0 !important;
-            font-size: 0.82rem !important;
-            font-weight: 400 !important;
+            font-size: 0.84rem !important;
+            font-weight: 300 !important;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
@@ -405,20 +907,20 @@
         }
 
         .btn-card-ad-apply:hover {
-            background-color: #f8fafc !important;
-            border-color: #64748b !important;
-            color: #0f172a !important;
+            background-color: #ef7c00 !important;
+            border-color: #ef7c00 !important;
+            color: #ffffff !important;
         }
 
         .btn-card-ad-closed {
-            min-width: 130px;
-            background-color: #fee2e2 !important;
+            min-width: 135px;
+            background-color: #fef2f2 !important;
             color: #dc2626 !important;
-            border: 1px solid #fca5a5 !important;
-            padding: 6px 14px !important;
+            border: 1px solid #fecaca !important;
+            padding: 7px 14px !important;
             border-radius: 0 !important;
-            font-size: 0.8rem !important;
-            font-weight: 600 !important;
+            font-size: 0.82rem !important;
+            font-weight: 400 !important;
             cursor: not-allowed !important;
             text-decoration: none;
             display: inline-flex;
@@ -428,14 +930,14 @@
         }
 
         .btn-card-ad-info {
-            min-width: 120px;
-            background-color: #f8fafc !important;
-            color: #334155 !important;
+            min-width: 125px;
+            background-color: #ffffff !important;
+            color: #333333 !important;
             border: 1px solid #cbd5e1 !important;
-            padding: 6px 18px !important;
+            padding: 7px 18px !important;
             border-radius: 0 !important;
-            font-size: 0.82rem !important;
-            font-weight: 400 !important;
+            font-size: 0.84rem !important;
+            font-weight: 300 !important;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
@@ -445,20 +947,21 @@
         }
 
         .btn-card-ad-info:hover {
-            background-color: #e2e8f0 !important;
-            color: #0f172a !important;
+            border-color: #0b3c5d !important;
+            color: #0b3c5d !important;
+            background-color: #f8fafc !important;
         }
 
-        /* SKELETON LOADING ANIMATION (SUPAYA PAPARAN KELIHATAN PANTAS) */
+        /* SKELETON LOADING ANIMATION */
         .skeleton-card {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #e5e7eb;
             height: 440px;
             display: flex;
             flex-direction: column;
         }
         .skeleton-img {
-            height: 240px;
+            height: 235px;
             background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
             background-size: 200% 100%;
             animation: shimmer 1.2s infinite;
@@ -472,7 +975,7 @@
         }
         .skeleton-line {
             height: 14px;
-            border-radius: 4px;
+            border-radius: 0px;
             background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
             background-size: 200% 100%;
             animation: shimmer 1.2s infinite;
@@ -482,47 +985,293 @@
             100% { background-position: -200% 0; }
         }
 
-        /* Responsif untuk Tablet (2 kad sebaris) */
-        @media screen and (max-width: 992px) {
+        /* =========================================================
+           FOOTER (SAMA SEPERTI SEJARAH_PERMOHONAN)
+           ========================================================= */
+        .nus-style-footer {
+            background-color: #f4f4f6;
+            color: #333333;
+            padding: 60px 20px 40px 20px;
+            text-align: center;
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-weight: 300 !important;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .nus-footer-title {
+            font-family: 'Roboto', 'Open Sans', sans-serif !important;
+            font-size: 2.1rem !important;
+            font-weight: 300 !important;
+            color: #333333 !important;
+            margin: 0 0 22px 0 !important;
+            letter-spacing: -0.5px !important;
+        }
+
+        .nus-footer-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.96rem;
+            font-weight: 300;
+            color: #444444;
+            margin-bottom: 30px;
+            line-height: 1.65;
+        }
+
+        .nus-footer-info-item {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 10px;
+            max-width: 600px;
+        }
+
+        .nus-footer-info-item i {
+            color: #09042f;
+            font-size: 1.05rem;
+            margin-top: 4px;
+        }
+
+        .nus-social-icons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .nus-social-btn {
+            width: 40px;
+            height: 40px;
+            background-color: #ffffff;
+            color: #003366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .nus-social-btn:hover {
+            background-color: #ef7c00;
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+        .nus-footer-bottom {
+            background-color: #002244;
+            padding: 22px 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: #cbd5e1;
+            position: relative;
+        }
+
+        .nus-footer-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nus-footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 300;
+        }
+
+        .nus-footer-links a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .scroll-top-btn {
+            position: absolute;
+            right: 25px;
+            bottom: 18px;
+            background-color: #004080;
+            color: #ffffff;
+            width: 36px;
+            height: 36px;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .scroll-top-btn:hover {
+            background-color: #ef7c00;
+        }
+
+        /* =========================================================
+           RESPONSIF SKRIN SEDERHANA & MOBILE
+           ========================================================= */
+        @media screen and (max-width: 1200px) {
+            .container.page-wrapper {
+                padding: 24px 25px 50px 25px !important;
+            }
+            .nus-page-header-row {
+                flex-wrap: wrap;
+            }
+            .nus-header-right-col {
+                width: 100%;
+                max-width: 100%;
+                align-items: flex-start;
+            }
+            .nus-quick-links {
+                justify-content: flex-start;
+            }
             .cards-carousel-container {
-                grid-template-columns: repeat(2, 1fr) !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media screen and (max-width: 900px) {
+            .iklan-stats-card-box {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 12px 14px;
+            }
+            .iklan-stats-card-item:nth-child(2) {
+                border-right: none;
+            }
+            .courses-page-layout {
+                flex-direction: column !important;
+            }
+            .category-sidebar {
+                width: 100% !important;
+                min-width: 100% !important;
+            }
+            .courses-main-area {
+                width: 100% !important;
+            }
+            .courses-top-toolbar {
+                justify-content: space-between !important;
             }
         }
 
         @media screen and (max-width: 768px) {
-            .header-top-row {
-                padding: 10px 18px !important;
+            .kpt-top-utility-bar {
+                padding: 6px 12px;
+                font-size: 0.78rem;
             }
-            .header-bottom-nav {
-                padding: 0 18px !important;
-                overflow-x: auto;
+            .header-top-row {
+                padding: 7px 12px !important;
+            }
+            .logo {
+                gap: 7px !important;
+                max-width: 68%;
             }
             .logo-img {
-                height: 32px !important;
+                height: 26px !important;
             }
-            .header-subtitle, .header-english-title, .header-tagline {
-                font-size: 0.55rem !important;
+            .header-title-group {
+                padding-left: 7px !important;
+            }
+            .header-subtitle { font-size: 0.45rem !important; }
+            .header-english-title { font-size: 0.48rem !important; }
+            .header-tagline { font-size: 0.42rem !important; }
+            .mobile-hamburger-btn {
+                display: flex !important;
+                width: 30px !important;
+                height: 30px !important;
+                font-size: 0.95rem !important;
+            }
+            .user-dropdown-btn span {
+                display: none;
+            }
+            .header-bottom-nav {
+                display: none;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                padding: 10px 14px 14px 14px !important;
+                border-top: 1px solid #e2e8f0;
+                gap: 10px;
+            }
+            .header-bottom-nav.mobile-open {
+                display: flex !important;
             }
             .nav-links-sub {
-                gap: 15px !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 2px !important;
             }
             .nav-links-sub a {
-                font-size: 0.8rem !important;
-                padding: 10px 0 !important;
+                padding: 8px 4px !important;
+            }
+            .nav-search-box, .nav-search-box input {
+                width: 100% !important;
+            }
+            .nus-top-banner-strip {
+                padding: 0 16px;
+                font-size: 0.72rem;
+                height: 44px;
+            }
+            .section-title h2 {
+                font-size: 1.85rem !important;
+            }
+            .scroll-top-btn {
+                position: static;
+                margin: 12px auto 0 auto;
             }
         }
 
-        /* Responsif untuk Telefon Pintar (1 kad sebaris) */
         @media screen and (max-width: 640px) {
             .cards-carousel-container {
                 grid-template-columns: 1fr !important;
             }
+            .cards-carousel-container.list-view .card-ad-style {
+                flex-direction: column !important;
+            }
+            .cards-carousel-container.list-view .card-ad-image-box {
+                width: 100% !important;
+                height: 220px !important;
+            }
         }
     </style>
 </head>
-<body>
+<body id="top-page">
 
+    <!-- =========================================================
+         NAVBAR PENUH (SAMA SEPERTI SEJARAH_PERMOHONAN.HTML)
+         ========================================================= -->
     <header class="navbar-header-container">
+        
+        <!-- BAR UTILITI GELAP PALING ATAS -->
+        <div class="kpt-top-utility-bar">
+            <div class="utility-left">
+                <a href="https://www.facebook.com/officialmosti/?locale=ms_MY" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="https://x.com" target="_blank" title="X"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="https://www.instagram.com/officialmosti/?hl=en" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.youtube.com" target="_blank" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+
+            <div class="utility-right">
+                <a href="index.html#contact-section" title="Soalan Lazim (FAQ)"><i class="fa-regular fa-comment-dots"></i></a>
+                <a href="tel:+60388858000" title="Hubungi Kami"><i class="fa-solid fa-phone"></i></a>
+                <a href="index.html#contact-section" title="Aduan & Maklum Balas"><i class="fa-solid fa-headset"></i></a>
+                <a href="index.html#about-section" title="Peta Laman / Direktori"><i class="fa-solid fa-sitemap"></i></a>
+                
+                <span class="utility-divider"></span>
+                
+                <a href="?lang=ms" title="Bahasa Melayu">
+                    <img src="https://flagcdn.com/w40/my.png" alt="Bahasa Melayu" class="lang-flag">
+                </a>
+                <a href="?lang=en" title="English">
+                    <img src="https://flagcdn.com/w40/gb.png" alt="English" class="lang-flag">
+                </a>
+            </div>
+        </div>
+
+        <!-- BARIS LOGO & AKAUN -->
         <div class="header-top-row">
             <a href="index.html" class="logo">
                 <img src="logo.png" alt="Logo Portal Kursus MOSTI" class="logo-img">
@@ -535,24 +1284,29 @@
 
             <div class="header-top-right">
                 <span id="user-nav-container">
-                    <a href="login.html" style="color: #ffffff; text-decoration: none; font-size: 0.85rem;"><i class="fa-solid fa-user"></i> Log Masuk</a>
+                    <a href="login.html" class="top-auth-link"><i class="fa-solid fa-user"></i> Sign In</a>
                 </span>
+                <button type="button" id="mobile-menu-btn" class="mobile-hamburger-btn" onclick="toggleMobileNav()" aria-label="Buka Menu Navigasi" aria-expanded="false">
+                    <i class="fa-solid fa-bars" id="hamburger-icon"></i>
+                </button>
             </div>
         </div>
 
-        <div class="header-bottom-nav">
+        <!-- BARIS MENU NAVIGASI BAWAH -->
+        <div class="header-bottom-nav" id="mobile-nav-drawer">
             <nav>
                 <ul class="nav-links-sub" id="nav-links">
-                    <li><a href="index.html">Utama</a></li>
-                    <li><a href="iklan.html" class="active">Jenis & Iklan Kursus</a></li>
-                    <li><a href="takwim.html">Takwim Kursus</a></li>
-                    <li><a href="mohon.html">Mohon Kursus</a></li>
-                    <li><a href="index.html#contact-section">Hubungi Kami</a></li>
+                    <li><a href="index.html" onclick="closeMobileNav()">Utama</a></li>
+                    <li><a href="iklan.html" class="active" onclick="closeMobileNav()">Jenis &amp; Iklan Kursus</a></li>
+                    <li><a href="takwim.html" onclick="closeMobileNav()">Takwim Kursus</a></li>
+                    <li><a href="mohon.html" onclick="closeMobileNav()">Mohon Kursus</a></li>
+                    <li><a href="index.html#contact-section" onclick="closeMobileNav()">Hubungi Kami</a></li>
+                    <li><a href="about.html" onclick="closeMobileNav()">Tentang Kami</a></li>
                 </ul>
             </nav>
             
             <div class="nav-search-box">
-                <input type="text" id="top-nav-search-input" placeholder="Cari di sini..." onkeypress="if(event.key === 'Enter') handleNavSearch()">
+                <input type="text" id="top-nav-search-input" placeholder="Cari kursus di sini..." onkeypress="if(event.key === 'Enter') handleNavSearch()">
                 <button type="button" onclick="handleNavSearch()" title="Cari">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
@@ -560,27 +1314,163 @@
         </div>
     </header>
 
+    <!-- BANNER HALUS DI BAWAH NAVBAR (SAMA SEPERTI YANG DIBULATKAN) -->
+    <div class="nus-top-banner-strip">
+        <span>Katalog Program Latihan &amp; Pembangunan Bakat STIE MOSTI</span>
+    </div>
+
+    <!-- =========================================================
+         KANDUNGAN UTAMA (SIDEBAR + PAGINASI + GRID KURSUS)
+         ========================================================= -->
     <div class="container page-wrapper">
-        <div class="section-title">
-            <h2>Iklan & Jenis Kursus Ditawarkan</h2>
-            <p>Pilih program latihan kemahiran terbaik untuk meningkatkan potensi anda.</p>
+        <div class="nus-page-header-row">
+            <div class="section-title">
+                <h2>Iklan &amp; Jenis Kursus Ditawarkan</h2>
+                <p>Pilih program latihan kemahiran terbaik untuk meningkatkan potensi dan kompetensi anda.</p>
+            </div>
+
+            <div class="nus-header-right-col">
+                <div class="iklan-stats-card-box">
+                    <div class="iklan-stats-card-item">
+                        <span id="stat-kursus" class="iklan-stats-card-num blue">0</span>
+                        <span class="iklan-stats-card-label">Jumlah Kursus</span>
+                    </div>
+                    <div class="iklan-stats-card-item">
+                        <span id="stat-bidang" class="iklan-stats-card-num orange">0</span>
+                        <span class="iklan-stats-card-label">Jumlah Bidang</span>
+                    </div>
+                    <div class="iklan-stats-card-item">
+                        <span id="stat-peserta" class="iklan-stats-card-num blue">0</span>
+                        <span class="iklan-stats-card-label">Peserta</span>
+                    </div>
+                    <div class="iklan-stats-card-item">
+                        <span id="stat-pusat" class="iklan-stats-card-num orange">0</span>
+                        <span class="iklan-stats-card-label">Pusat Latihan</span>
+                    </div>
+                </div>
+
+                <div class="nus-quick-links">
+                    <a href="takwim.html" class="nus-orange-link">
+                        Lihat Takwim Kursus <i class="fa-solid fa-chevron-right" style="font-size: 0.72rem;"></i>
+                    </a>
+                    <a href="mohon.html" class="nus-orange-link">
+                        Borang Permohonan <i class="fa-solid fa-chevron-right" style="font-size: 0.72rem;"></i>
+                    </a>
+                </div>
+            </div>
         </div>
 
-        <div class="carousel-wrapper-container">
-            <div class="cards-carousel-container" id="main-courses-grid">
-                <div id="dynamic-courses-wrapper" style="display: contents;"></div>
+        <div class="courses-page-layout">
+            <!-- SIDEBAR KATEGORI / BIDANG KURSUS -->
+            <aside class="category-sidebar">
+                <h3 class="category-sidebar-title">Kategori Kursus</h3>
+                <ul class="category-list" id="category-sidebar-list">
+                    <!-- Senarai bidang & jumlah akan dijana secara dinamik -->
+                </ul>
+            </aside>
+
+            <!-- KANDUNGAN UTAMA KANAN (PAPARAN + PAGINASI + GRID KURSUS) -->
+            <div class="courses-main-area">
+                <div class="courses-top-toolbar">
+                    <div class="view-mode-group">
+                        <span>Paparan</span>
+                        <button type="button" class="view-mode-btn active" id="btn-grid-view" onclick="setViewMode('grid')" title="Paparan Grid">
+                            <i class="fa-solid fa-grip"></i>
+                        </button>
+                        <button type="button" class="view-mode-btn" id="btn-list-view" onclick="setViewMode('list')" title="Paparan Senarai">
+                            <i class="fa-solid fa-list"></i>
+                        </button>
+                    </div>
+
+                    <div class="pagination-controls" id="top-pagination-controls">
+                        <!-- Butang paginasi (‹ Sebelumnya 1 2 3 ... › Seterusnya) dijana secara dinamik -->
+                    </div>
+                </div>
+
+                <div class="carousel-wrapper-container">
+                    <div class="cards-carousel-container" id="main-courses-grid">
+                        <div id="dynamic-courses-wrapper" style="display: contents;"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <footer class="footer">
-        <p>&copy; 2026 Kementerian Sains, Teknologi dan Inovasi (MOSTI). Hak Cipta Terpelihara.</p>
+    <!-- =========================================================
+         FOOTER (SAMA SEPERTI SEJARAH_PERMOHONAN.HTML)
+         ========================================================= -->
+    <footer id="contact-section">
+        <div class="nus-style-footer">
+            <h2 class="nus-footer-title">Hubungi Kami</h2>
+            
+            <div class="nus-footer-info">
+                <div class="nus-footer-info-item">
+                    <i class="fa-solid fa-location-arrow"></i>
+                    <span>Aras 5, Blok C4, Kompleks C, Pusat Pentadbiran Kerajaan Persekutuan,<br>62662 Putrajaya, Malaysia.</span>
+                </div>
+                <div class="nus-footer-info-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>+603-8885 8000</span>
+                </div>
+                <div class="nus-footer-info-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>hr_traning@mosti.gov.my</span>
+                </div>
+            </div>
+
+            <div class="nus-social-icons">
+                <a href="https://www.facebook.com/officialmosti/?locale=ms_MY" class="nus-social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/officialmosti/?hl=en" class="nus-social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            </div>
+        </div>
+
+        <div class="nus-footer-bottom">
+            <p>&copy; 2026 Kementerian Sains, Teknologi dan Inovasi (MOSTI). Hak Cipta Terpelihara.</p>
+            <div class="nus-footer-links">
+                <a href="#">Dasar Privasi</a> &bull; 
+                <a href="#">Penafian</a> &bull; 
+                <a href="#">Bantuan &amp; FAQ</a> &bull; 
+                <a href="#">Hubungi Kami</a>
+            </div>
+            <a href="#top-page" class="scroll-top-btn" title="Ke Atas">
+                <i class="fa-solid fa-chevron-up"></i>
+            </a>
+        </div>
     </footer>
 
     <script>
         let currentUser = null;
+        let allLoadedCourses = [];
+        let selectedBidang = 'SEMUA';
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 6;
+
+        // Senarai rasmi bidang kursus daripada index.html (bidang tambahan dalam pangkalan data juga akan disertakan secara automatik)
+        const DEFAULT_BIDANG_LIST = [
+            "PEMBANGUNAN DIRI DAN SAHSIAH",
+            "BAHASA",
+            "MANDATORI",
+            "KEPIMPINAN",
+            "KOMUNIKASI",
+            "TEKNOLOGI MAKLUMAT DAN AI",
+            "PENGURUSAN PROJEK",
+            "KEWANGAN DAN PEROLEHAN",
+            "KESELAMATAN DAN KESIHATAN PEKERJAAN (OSH)",
+            "INNOVASI DAN KREATIVITI",
+            "PENGURUSAN STRATEGIK",
+            "ETIKA DAN INTEGRITI",
+            "PENGURUSAN SUMBER MANUSIA",
+            "DASAR PUBLIK DAN PENTADBIRAN",
+            "PROTOKOL DAN MAJLIS RASMI"
+        ];
 
         document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialBidang = urlParams.get('bidang')?.toUpperCase().trim();
+            if (initialBidang) {
+                selectedBidang = initialBidang;
+            }
+
             const storedUser = sessionStorage.getItem('user') || localStorage.getItem('user');
             if (storedUser) {
                 try {
@@ -601,6 +1491,7 @@
 
             setupNavbar();
             renderAdminCoursesOnly();
+            loadIklanHeaderStats();
 
             document.addEventListener('click', (e) => {
                 const dropdown = document.getElementById('userMenuDropdown');
@@ -608,8 +1499,85 @@
                 if (dropdown && btn && !btn.contains(e.target) && !dropdown.contains(e.target)) {
                     dropdown.classList.remove('show');
                 }
+
+                const navDrawer = document.getElementById('mobile-nav-drawer');
+                const hamburgerBtn = document.getElementById('mobile-menu-btn');
+                if (navDrawer && hamburgerBtn && navDrawer.classList.contains('mobile-open')) {
+                    if (!navDrawer.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                        closeMobileNav();
+                    }
+                }
             });
         });
+
+        function updateHeaderStatsFromCourses(courses) {
+            const safeCourses = Array.isArray(courses) ? courses : [];
+            const elKursus = document.getElementById('stat-kursus');
+            const elBidang = document.getElementById('stat-bidang');
+            const elPusat = document.getElementById('stat-pusat');
+
+            const bidangSet = new Set(safeCourses.map(c => c.bidang).filter(Boolean));
+            const pusatSet = new Set(safeCourses.map(c => c.tempat).filter(Boolean));
+
+            if (elKursus) elKursus.innerText = safeCourses.length.toLocaleString();
+            if (elBidang) elBidang.innerText = bidangSet.size.toLocaleString();
+            if (elPusat) elPusat.innerText = pusatSet.size.toLocaleString();
+        }
+
+        async function loadIklanHeaderStats() {
+            const elPeserta = document.getElementById('stat-peserta');
+            if (!elPeserta) return;
+
+            try {
+                const resStats = await fetch('/api/stats');
+                if (resStats.ok) {
+                    const data = await resStats.json();
+                    if (data.totalPeserta !== undefined) {
+                        elPeserta.innerText = Number(data.totalPeserta).toLocaleString();
+                        return;
+                    }
+                }
+
+                const resApps = await fetch('/api/admin/applications');
+                if (resApps.ok) {
+                    const apps = await resApps.json();
+                    if (Array.isArray(apps)) {
+                        elPeserta.innerText = apps.length.toLocaleString();
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal kemaskini jumlah peserta:', e);
+            }
+        }
+
+        function toggleMobileNav() {
+            const navDrawer = document.getElementById('mobile-nav-drawer');
+            const hamburgerIcon = document.getElementById('hamburger-icon');
+            const hamburgerBtn = document.getElementById('mobile-menu-btn');
+            if (!navDrawer) return;
+
+            const isOpen = navDrawer.classList.toggle('mobile-open');
+            hamburgerBtn.setAttribute('aria-expanded', isOpen);
+            if (isOpen) {
+                hamburgerIcon.classList.remove('fa-bars');
+                hamburgerIcon.classList.add('fa-xmark');
+            } else {
+                hamburgerIcon.classList.remove('fa-xmark');
+                hamburgerIcon.classList.add('fa-bars');
+            }
+        }
+
+        function closeMobileNav() {
+            const navDrawer = document.getElementById('mobile-nav-drawer');
+            const hamburgerIcon = document.getElementById('hamburger-icon');
+            const hamburgerBtn = document.getElementById('mobile-menu-btn');
+            if (navDrawer && navDrawer.classList.contains('mobile-open')) {
+                navDrawer.classList.remove('mobile-open');
+                hamburgerBtn.setAttribute('aria-expanded', 'false');
+                hamburgerIcon.classList.remove('fa-xmark');
+                hamburgerIcon.classList.add('fa-bars');
+            }
+        }
 
         function handleNavSearch() {
             const inputVal = document.getElementById('top-nav-search-input').value.trim();
@@ -726,39 +1694,162 @@
             wrapper.innerHTML = skeletons;
         }
 
+        function setViewMode(mode) {
+            const grid = document.getElementById('main-courses-grid');
+            const btnGrid = document.getElementById('btn-grid-view');
+            const btnList = document.getElementById('btn-list-view');
+
+            if (mode === 'list') {
+                grid.classList.add('list-view');
+                btnList.classList.add('active');
+                btnGrid.classList.remove('active');
+            } else {
+                grid.classList.remove('list-view');
+                btnGrid.classList.add('active');
+                btnList.classList.remove('active');
+            }
+        }
+
+        function selectBidang(bidangName) {
+            selectedBidang = bidangName;
+            currentPage = 1;
+            buildCoursesHtml(allLoadedCourses);
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            buildCoursesHtml(allLoadedCourses);
+            const toolbar = document.querySelector('.courses-top-toolbar');
+            if (toolbar) {
+                toolbar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function renderCategorySidebar(courses) {
+            const sidebarList = document.getElementById('category-sidebar-list');
+            if (!sidebarList) return;
+
+            const safeCourses = Array.isArray(courses) ? courses : [];
+            const countsMap = {};
+
+            DEFAULT_BIDANG_LIST.forEach(b => {
+                countsMap[b] = 0;
+            });
+
+            safeCourses.forEach(item => {
+                const b = (item.bidang || 'UMUM').toUpperCase().trim();
+                countsMap[b] = (countsMap[b] || 0) + 1;
+            });
+
+            let html = `
+                <li>
+                    <button type="button" class="category-item-btn ${selectedBidang === 'SEMUA' ? 'active' : ''}" onclick="selectBidang('SEMUA')">
+                        <span class="category-item-left">
+                            <i class="fa-solid fa-arrow-right"></i>
+                            <span class="category-item-name" title="SEMUA BIDANG">SEMUA BIDANG</span>
+                        </span>
+                        <span class="category-count-badge">${safeCourses.length}</span>
+                    </button>
+                </li>
+            `;
+
+            Object.keys(countsMap).forEach(bidangKey => {
+                const count = countsMap[bidangKey];
+                const isActive = selectedBidang === bidangKey;
+                const escapedKey = bidangKey.replace(/'/g, "\\'");
+                html += `
+                    <li>
+                        <button type="button" class="category-item-btn ${isActive ? 'active' : ''}" onclick="selectBidang('${escapedKey}')">
+                            <span class="category-item-left">
+                                <i class="fa-solid fa-arrow-right"></i>
+                                <span class="category-item-name" title="${bidangKey}">${bidangKey}</span>
+                            </span>
+                            <span class="category-count-badge">${count}</span>
+                        </button>
+                    </li>
+                `;
+            });
+
+            sidebarList.innerHTML = html;
+        }
+
+        function renderTopPagination(totalItems) {
+            const paginationContainer = document.getElementById('top-pagination-controls');
+            if (!paginationContainer) return;
+
+            const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            let buttonsHtml = `
+                <button type="button" class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>
+                    &lsaquo; Sebelumnya
+                </button>
+            `;
+
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+
+            for (let p = startPage; p <= endPage; p++) {
+                buttonsHtml += `
+                    <button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">
+                        ${p}
+                    </button>
+                `;
+            }
+
+            buttonsHtml += `
+                <button type="button" class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>
+                    &rsaquo; Seterusnya
+                </button>
+            `;
+
+            paginationContainer.innerHTML = buttonsHtml;
+        }
+
         function buildCoursesHtml(customCourses) {
+            allLoadedCourses = Array.isArray(customCourses) ? customCourses : [];
+            updateHeaderStatsFromCourses(allLoadedCourses);
+            renderCategorySidebar(allLoadedCourses);
+
             const wrapper = document.getElementById('dynamic-courses-wrapper');
             const urlParams = new URLSearchParams(window.location.search);
             const keywordParam = urlParams.get('keyword')?.toLowerCase().trim();
-            const bidangParam = urlParams.get('bidang')?.toUpperCase().trim();
 
-            let filteredCourses = Array.isArray(customCourses) ? customCourses : [];
+            let filteredCourses = allLoadedCourses;
 
-            if (keywordParam || bidangParam) {
+            if (keywordParam || (selectedBidang && selectedBidang !== 'SEMUA')) {
                 filteredCourses = filteredCourses.filter(item => {
                     const matchesKeyword = !keywordParam || 
                         (item.tajuk && item.tajuk.toLowerCase().includes(keywordParam)) ||
                         (item.penerangan && item.penerangan.toLowerCase().includes(keywordParam)) ||
                         (item.tempat && item.tempat.toLowerCase().includes(keywordParam));
 
-                    const matchesBidang = !bidangParam || (item.bidang && item.bidang.toUpperCase() === bidangParam);
+                    const itemBidang = (item.bidang || 'UMUM').toUpperCase().trim();
+                    const matchesBidang = !selectedBidang || selectedBidang === 'SEMUA' || itemBidang === selectedBidang;
                     return matchesKeyword && matchesBidang;
                 });
             }
 
+            renderTopPagination(filteredCourses.length);
+
             if (filteredCourses.length === 0) {
                 wrapper.innerHTML = `
-                    <div style="grid-column: 1 / -1; width: 100%; text-align: center; padding: 50px 20px; color: #64748b;">
-                        <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 15px; color: #cbd5e1;"></i>
-                        <h3>Tiada Kursus Ditawarkan Buat Masa Ini</h3>
+                    <div style="grid-column: 1 / -1; width: 100%; text-align: center; padding: 60px 20px; background: #ffffff; border: 1px solid #e5e7eb; color: #555555;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 2.8rem; margin-bottom: 15px; color: #cbd5e1;"></i>
+                        <h3 style="margin: 0; font-weight: 300; color: #333333;">Tiada Kursus Ditawarkan Buat Masa Ini</h3>
                     </div>
                 `;
                 return;
             }
 
-            const cardsHtml = filteredCourses.map((item) => {
+            const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+            const paginatedCourses = filteredCourses.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+            const cardsHtml = paginatedCourses.map((item) => {
                 const idVal = item.id || '';
-                // Guna gambar dari cache sesi jika ada, jika tiada guna logo.png sementara gambar sebenar dimuat turun
                 const cachedImg = idVal ? sessionStorage.getItem(`img_${idVal}`) : null;
                 const img = cachedImg || item.gambar_url || 'logo.png';
                 
@@ -774,8 +1865,8 @@
                     : null;
 
                 const tarikhTutupInfoHtml = tarikhTutupFormatted ? `
-                    <div class="card-ad-info-item" style="color: ${closed ? '#dc2626' : '#d97706'}; font-weight: 600;">
-                        <i class="fa-solid fa-hourglass-end" style="color: ${closed ? '#dc2626' : '#d97706'};"></i>
+                    <div class="card-ad-info-item" style="color: ${closed ? '#dc2626' : '#ef7c00'}; font-weight: 400;">
+                        <i class="fa-solid fa-hourglass-end" style="color: ${closed ? '#dc2626' : '#ef7c00'};"></i>
                         <span>Tutup Permohonan: ${tarikhTutupFormatted}</span>
                     </div>
                 ` : '';
@@ -820,6 +1911,7 @@
             });
 
             wrapper.innerHTML = cardsHtml.join('');
+            loadCourseImagesAsync(paginatedCourses);
         }
 
         // MUAT GAMBAR KURSUS SECARA ASYNCHRONOUS DI LATAR BELAKANG
@@ -831,7 +1923,6 @@
                 const imgEl = document.getElementById(`course-img-${item.id}`);
                 if (!imgEl) return;
 
-                // Jika sudah ada dalam cache sesi, terus guna
                 const cachedImg = sessionStorage.getItem(`img_${item.id}`);
                 if (cachedImg) {
                     imgEl.src = cachedImg;
@@ -872,12 +1963,10 @@
         async function renderAdminCoursesOnly() {
             const cachedCourses = sessionStorage.getItem('cached_courses_light');
 
-            // 1. Paparkan data cache serta-merta tanpa menunggu pelayan
             if (cachedCourses) {
                 try {
                     const parsedCache = JSON.parse(cachedCourses);
                     buildCoursesHtml(parsedCache);
-                    loadCourseImagesAsync(parsedCache);
                 } catch (e) {
                     showSkeletonLoader();
                 }
@@ -885,7 +1974,6 @@
                 showSkeletonLoader();
             }
 
-            // 2. Tarik data terkini menggunakan ?mode=fast (Teks sahaja, sangat ringan!)
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -900,7 +1988,6 @@
                     const freshCourses = await response.json();
                     saveLightweightCache(freshCourses);
                     buildCoursesHtml(freshCourses);
-                    loadCourseImagesAsync(freshCourses); // Muat turun gambar secara selari
                 } else if (!cachedCourses) {
                     const fallback = JSON.parse(localStorage.getItem('custom_courses')) || [];
                     buildCoursesHtml(fallback);
