@@ -1478,17 +1478,6 @@
                 } catch(e) { console.error(e); }
             }
 
-            if (!currentUser) {
-                currentUser = {
-                    nama: "Pentadbir MOSTI",
-                    email: "admin@mosti.gov.my",
-                    role: "admin",
-                    gambar: "logo.png"
-                };
-                sessionStorage.setItem('user', JSON.stringify(currentUser));
-                localStorage.setItem('user', JSON.stringify(currentUser));
-            }
-
             setupNavbar();
             renderAdminCoursesOnly();
             loadIklanHeaderStats();
