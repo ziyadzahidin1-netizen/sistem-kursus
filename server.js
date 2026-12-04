@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const { Pool } = require('pg');
 
 // Muat turun .env untuk pembangunan tempatan (Local)
@@ -137,6 +138,16 @@ function parseDateBackend(dateStr) {
     }
 
     return null;
+}
+
+// Helper untuk membina URL asas portal secara dinamik
+function getAppBaseUrl(req) {
+    if (process.env.APP_URL) {
+        return process.env.APP_URL.replace(/\/+$/, '');
+    }
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+    const host = req.get('host');
+    return `${protocol}://${host}`;
 }
 
 // =========================================================================
@@ -309,6 +320,138 @@ app.post('/api/login', async function(req, res) {
         });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server Backend: ' + (error.message || 'Ralat tidak diketahui') });
+    }
+});
+
+// 3.1 API FORGOT PASSWORD (HANTAR PAUTAN RESET MELALUI BREVO)
+app.post('/api/forgot-password', async (req, res) => {
+    try {
+        const db = getDb();
+        if (!db) {
+            return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
+        }
+
+        const { email } = req.body || {};
+        if (!email || !String(email).trim()) {
+            return res.status(400).json({ error: 'Sila masukkan alamat e-mel!' });
+        }
+
+        const cleanEmail = String(email).trim().toLowerCase();
+        const userRes = await db.query(
+            'SELECT id, nama, email, role FROM users WHERE LOWER(email) = $1 LIMIT 1',
+            [cleanEmail]
+        );
+        const user = userRes.rows[0];
+
+        if (!user) {
+            return res.status(200).json({
+                message: 'Jika e-mel berdaftar, pautan tetapan semula kata laluan telah dihantar.'
+            });
+        }
+
+        if (user.role === 'admin') {
+            return res.status(400).json({
+                error: 'Akaun Admin menggunakan Kunci Rahsia Admin dan tidak menetapkan semula kata laluan melalui e-mel.'
+            });
+        }
+
+        if (!process.env.BREVO_API_KEY || !process.env.SENDER_EMAIL) {
+            return res.status(500).json({
+                error: 'Tetapan BREVO_API_KEY atau SENDER_EMAIL belum lengkap di pelayan.'
+            });
+        }
+
+        const token = crypto.randomBytes(32).toString('hex');
+        const expiry = new Date(Date.now() + 60 * 60 * 1000);
+
+        await db.query(
+            'UPDATE users SET reset_token = $1, reset_token_expiry = $2 WHERE id = $3',
+            [token, expiry, user.id]
+        );
+
+        const resetLink = `${getAppBaseUrl(req)}/reset_password.html?token=${encodeURIComponent(token)}`;
+        const htmlContent = `
+            <div style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6;">
+                <h2>Portal Kursus MOSTI - Tetapan Semula Kata Laluan</h2>
+                <p>Salam Sejahtera <strong>${user.nama || 'Pengguna'}</strong>,</p>
+                <p>Kami menerima permintaan untuk menetapkan semula kata laluan akaun anda. Klik pautan di bawah (sah selama 1 jam):</p>
+                <p><a href="${resetLink}" style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;text-decoration:none;border-radius:4px;">Tetapkan Kata Laluan Baharu</a></p>
+                <p>Atau salin pautan ini ke pelayar:<br>${resetLink}</p>
+                <p>Jika anda tidak membuat permintaan ini, abaikan e-mel ini.</p>
+            </div>
+        `;
+
+        const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'accept': 'application/json',
+                'api-key': process.env.BREVO_API_KEY,
+                'content-type': 'application/json'
+            },
+            body: JSON.stringify({
+                sender: { name: 'Portal MOSTI', email: process.env.SENDER_EMAIL },
+                to: [{ email: user.email, name: user.nama || 'Pengguna' }],
+                subject: 'Tetapan Semula Kata Laluan - Portal Kursus MOSTI',
+                htmlContent
+            })
+        });
+
+        const brevoData = await brevoRes.text();
+        if (!brevoRes.ok) {
+            console.error(`Brevo Forgot-Password Failed (${brevoRes.status}):`, brevoData);
+            return res.status(502).json({ error: 'Gagal menghantar e-mel melalui Brevo.' });
+        }
+
+        console.log(`Brevo Forgot-Password Sent (${brevoRes.status}):`, brevoData);
+        return res.status(200).json({
+            message: 'Pautan tetapan semula kata laluan telah dihantar ke e-mel anda!'
+        });
+    } catch (error) {
+        return res.status(500).json({ error: 'Ralat Server: ' + error.message });
+    }
+});
+
+// 3.2 API RESET PASSWORD (SAHKAN TOKEN & KEMASKINI KATA LALUAN)
+app.post('/api/reset-password', async (req, res) => {
+    try {
+        const db = getDb();
+        if (!db) {
+            return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
+        }
+
+        const { token, newPassword } = req.body || {};
+        if (!token || !newPassword) {
+            return res.status(400).json({ error: 'Token dan kata laluan baharu diperlukan!' });
+        }
+
+        if (String(newPassword).length < 6) {
+            return res.status(400).json({ error: 'Kata laluan baharu mesti sekurang-kurangnya 6 aksara.' });
+        }
+
+        const userRes = await db.query(
+            'SELECT id, reset_token_expiry FROM users WHERE reset_token = $1 LIMIT 1',
+            [String(token).trim()]
+        );
+        const user = userRes.rows[0];
+
+        if (!user) {
+            return res.status(400).json({ error: 'Token tidak sah atau telah digunakan.' });
+        }
+
+        if (user.reset_token_expiry && new Date(user.reset_token_expiry) < new Date()) {
+            return res.status(400).json({ error: 'Pautan tetapan semula kata laluan telah tamat tempoh.' });
+        }
+
+        const hashedPassword = await bcrypt.hash(String(newPassword), 10);
+
+        await db.query(
+            'UPDATE users SET password = $1, reset_token = NULL, reset_token_expiry = NULL WHERE id = $2',
+            [hashedPassword, user.id]
+        );
+
+        return res.status(200).json({ message: 'Kata laluan berjaya dikemas kini! Sila log masuk.' });
+    } catch (error) {
+        return res.status(500).json({ error: 'Ralat Server: ' + error.message });
     }
 });
 
@@ -666,20 +809,33 @@ app.post('/api/mohon', async function(req, res) {
                 </div>
             `;
 
-            fetch('https://api.brevo.com/v3/smtp/email', {
-                method: 'POST',
-                headers: {
-                    'accept': 'application/json',
-                    'api-key': process.env.BREVO_API_KEY,
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({
-                    sender: { name: "Portal MOSTI", email: process.env.SENDER_EMAIL },
-                    to: [{ email: email, name: nama || 'Pemohon' }],
-                    subject: `Permohonan Anda Diterima: ${kursus}`,
-                    htmlContent: htmlContent
-                })
-            }).catch(e => console.error('Brevo Email Error:', e.message));
+            try {
+                const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+                    method: 'POST',
+                    headers: {
+                        'accept': 'application/json',
+                        'api-key': process.env.BREVO_API_KEY,
+                        'content-type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sender: { name: "Portal MOSTI", email: process.env.SENDER_EMAIL },
+                        to: [{ email: email, name: nama || 'Pemohon' }],
+                        subject: `Permohonan Anda Diterima: ${kursus}`,
+                        htmlContent: htmlContent
+                    })
+                });
+
+                const brevoData = await brevoRes.text();
+                if (!brevoRes.ok) {
+                    console.error(`Brevo Email Failed (${brevoRes.status}):`, brevoData);
+                } else {
+                    console.log(`Brevo Email Sent (${brevoRes.status}):`, brevoData);
+                }
+            } catch (e) {
+                console.error('Brevo Email Fetch Error:', e.message);
+            }
+        } else {
+            console.warn('BREVO_API_KEY atau SENDER_EMAIL tiada dalam environment variables.');
         }
 
         broadcastEvent({ type: 'APPLICATION_UPDATED' });
