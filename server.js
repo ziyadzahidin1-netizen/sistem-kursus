@@ -5,21 +5,16 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { Pool } = require('pg');
 
-// Muat turun .env untuk pembangunan tempatan (Local)
 if (process.env.NODE_ENV !== 'production') {
     require('dotenv').config();
 }
 
 const app = express();
 
-// Middleware
 app.use(cors());
-
-// Tingkatkan had saiz request untuk menyokong gambar muat naik Base64 / Fail Dokumen
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-// Sajikan fail statik HTML/CSS/JS dari folder semasa dengan cache browser
 app.use(express.static(path.join(__dirname), {
     maxAge: '1h',
     setHeaders: (res, filePath) => {
@@ -29,19 +24,15 @@ app.use(express.static(path.join(__dirname), {
     }
 }));
 
-// Array Simpanan Memori (Fallback jika Database tiada/gagal)
 let memoryApplications = [];
 let memoryAdminModules = {};
 let memoryKertasPerakuanList = [];
 let memorySorotan = [];
 
-// =========================================================================
-// CACHE MEMORI PELAYAN (TEKS & GAMBAR DIASINGKAN SUPAYA SANGAT PANTAS)
-// =========================================================================
-let cachedCoursesLight = null;      // Teks sahaja (< 10KB)
-let cachedCoursesImages = {};       // Gambar Base64 mengikut ID
+let cachedCoursesLight = null;
+let cachedCoursesImages = {};
 let cachedCoursesTimestamp = 0;
-const COURSES_CACHE_TTL = 5 * 60 * 1000; // 5 minit
+const COURSES_CACHE_TTL = 5 * 60 * 1000;
 
 function invalidateCoursesCache() {
     cachedCoursesLight = null;
@@ -49,9 +40,6 @@ function invalidateCoursesCache() {
     cachedCoursesTimestamp = 0;
 }
 
-// =========================================================================
-// SAMBUNGAN POSTGRESQL (COOLIFY / HOSTINGER)
-// =========================================================================
 let poolInstance = null;
 
 function getDb() {
@@ -75,7 +63,6 @@ function getDb() {
     }
 }
 
-// Cache senarai kolum jadual supaya tidak perlu query schema berulang kali
 const tableColumnsCache = {};
 
 async function getTableColumns(db, tableName) {
@@ -94,7 +81,6 @@ async function getTableColumns(db, tableName) {
     }
 }
 
-// Helper function untuk menapis lajur yang tidak wujud dengan selamat
 async function filterExistingColumns(db, tableName, payload) {
     const existingKeys = await getTableColumns(db, tableName);
     if (!existingKeys || existingKeys.length === 0) return payload;
@@ -108,12 +94,10 @@ async function filterExistingColumns(db, tableName, payload) {
     return filteredPayload;
 }
 
-// Helper keselamatan untuk nama jadual
 function sanitizeIdentifier(name) {
     return String(name).replace(/[^a-zA-Z0-9_]/g, '');
 }
 
-// Helper parse tarikh di backend
 function parseDateBackend(dateStr) {
     if (!dateStr) return null;
     const str = String(dateStr).trim();
@@ -140,7 +124,6 @@ function parseDateBackend(dateStr) {
     return null;
 }
 
-// Helper untuk membina URL asas portal secara dinamik
 function getAppBaseUrl(req) {
     if (process.env.APP_URL) {
         return process.env.APP_URL.replace(/\/+$/, '');
@@ -150,9 +133,6 @@ function getAppBaseUrl(req) {
     return `${protocol}://${host}`;
 }
 
-// =========================================================================
-// REALTIME SSE (SERVER-SENT EVENTS) BROADCASTER
-// =========================================================================
 let sseClients = [];
 
 app.get('/api/events', (req, res) => {
@@ -178,7 +158,6 @@ function broadcastEvent(data) {
     });
 }
 
-// 1. ROUTE UJIAN HEALTH CHECK
 app.get('/api/health', async (req, res) => {
     const db = getDb();
     let dbConnected = false;
@@ -197,7 +176,6 @@ app.get('/api/health', async (req, res) => {
     });
 });
 
-// 1.1 API STATISTIK UTAMA (JUMLAH PESERTA)
 app.get('/api/stats', async (req, res) => {
     try {
         const db = getDb();
@@ -211,7 +189,6 @@ app.get('/api/stats', async (req, res) => {
     }
 });
 
-// 2. API REGISTER
 app.post('/api/register', async function(req, res) {
     try {
         const db = getDb();
@@ -265,7 +242,6 @@ app.post('/api/register', async function(req, res) {
     }
 });
 
-// 3. API LOGIN
 app.post('/api/login', async function(req, res) {
     try {
         const db = getDb();
@@ -323,7 +299,6 @@ app.post('/api/login', async function(req, res) {
     }
 });
 
-// 3.1 API FORGOT PASSWORD (HANTAR PAUTAN RESET MELALUI BREVO)
 app.post('/api/forgot-password', async (req, res) => {
     try {
         const db = getDb();
@@ -411,7 +386,6 @@ app.post('/api/forgot-password', async (req, res) => {
     }
 });
 
-// 3.2 API RESET PASSWORD (SAHKAN TOKEN & KEMASKINI KATA LALUAN)
 app.post('/api/reset-password', async (req, res) => {
     try {
         const db = getDb();
@@ -456,7 +430,7 @@ app.post('/api/reset-password', async (req, res) => {
 });
 
 // =========================================================================
-// 4. API PENGURUSAN KURSUS (MODE PANTAS: ?mode=fast HANYA HANTAR TEKS SAHAJA)
+// 4. API PENGURUSAN KURSUS
 // =========================================================================
 app.get('/api/kursus', async (req, res) => {
     try {
@@ -474,7 +448,7 @@ app.get('/api/kursus', async (req, res) => {
         if (isFastMode) {
             try {
                 const result = await db.query(
-                    'SELECT id, tajuk, tarikh, tarikh_tutup, tempat, penerangan, bidang, masa, created_at FROM courses ORDER BY created_at DESC'
+                    'SELECT id, tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, penerangan, bidang, masa, rujukan_nombor, rujukan_kami, jadual_program, created_at FROM courses ORDER BY created_at DESC'
                 );
                 const lightList = result.rows.map(item => ({ ...item, has_image: true }));
                 cachedCoursesLight = lightList;
@@ -502,7 +476,6 @@ app.get('/api/kursus', async (req, res) => {
     }
 });
 
-// ENDPOINT KHUSUS UNTUK MUAT GAMBAR KURSUS SATU PERSATU SECARA ASYNC
 app.get('/api/kursus/:id/gambar', async (req, res) => {
     try {
         const { id } = req.params;
@@ -533,17 +506,37 @@ app.post('/api/kursus', async (req, res) => {
         const db = getDb();
         if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
-        const { tajuk, tarikh, tarikh_tutup, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon } = req.body || {};
+        const { tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, rujukan_nombor, rujukan_kami, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon, jadual_program } = req.body || {};
         if (!tajuk || !tarikh || !tempat || !penerangan) {
             return res.status(400).json({ error: 'Sila lengkapkan semua medan wajib!' });
         }
 
-        const rawData = { tajuk, tarikh, tarikh_tutup: tarikh_tutup || null, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon };
+        const cleanRefNo = rujukan_nombor !== undefined ? String(rujukan_nombor).trim() : '';
+        const finalRefKami = rujukan_kami || `MOSTI.500-8/2/1 JLD (${cleanRefNo})`;
+
+        const rawData = {
+            tajuk,
+            tarikh,
+            tarikh_tutup: tarikh_tutup || null,
+            tarikh_akhir_permohonan: tarikh_akhir_permohonan || null,
+            tempat,
+            rujukan_nombor: cleanRefNo,
+            rujukan_kami: finalRefKami,
+            penerangan,
+            gambar_url,
+            bidang,
+            masa,
+            objektif,
+            penyelaras_nama,
+            penyelaras_emel,
+            penyelaras_telefon,
+            jadual_program: jadual_program ? JSON.stringify(jadual_program) : null
+        };
         const safePayload = await filterExistingColumns(db, 'courses', rawData);
 
         const keys = Object.keys(safePayload);
         const values = Object.values(safePayload);
-        const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+        const placeholders = keys.map((k, i) => k === 'jadual_program' ? `$${i + 1}::jsonb` : `$${i + 1}`).join(', ');
 
         const result = await db.query(
             `INSERT INTO courses (${keys.join(', ')}) VALUES (${placeholders}) RETURNING *`,
@@ -564,14 +557,34 @@ app.put('/api/kursus/:id', async (req, res) => {
         if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
         const { id } = req.params;
-        const { tajuk, tarikh, tarikh_tutup, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon } = req.body || {};
+        const { tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, rujukan_nombor, rujukan_kami, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon, jadual_program } = req.body || {};
 
-        const rawData = { tajuk, tarikh, tarikh_tutup: tarikh_tutup || null, tempat, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon };
+        const cleanRefNo = rujukan_nombor !== undefined ? String(rujukan_nombor).trim() : '';
+        const finalRefKami = rujukan_kami || `MOSTI.500-8/2/1 JLD (${cleanRefNo})`;
+
+        const rawData = {
+            tajuk,
+            tarikh,
+            tarikh_tutup: tarikh_tutup || null,
+            tarikh_akhir_permohonan: tarikh_akhir_permohonan || null,
+            tempat,
+            rujukan_nombor: cleanRefNo,
+            rujukan_kami: finalRefKami,
+            penerangan,
+            gambar_url,
+            bidang,
+            masa,
+            objektif,
+            penyelaras_nama,
+            penyelaras_emel,
+            penyelaras_telefon,
+            jadual_program: jadual_program ? JSON.stringify(jadual_program) : null
+        };
         const updateData = await filterExistingColumns(db, 'courses', rawData);
 
         const keys = Object.keys(updateData);
         const values = Object.values(updateData);
-        const setClause = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
+        const setClause = keys.map((k, i) => k === 'jadual_program' ? `${k} = $${i + 1}::jsonb` : `${k} = $${i + 1}`).join(', ');
 
         await db.query(
             `UPDATE courses SET ${setClause} WHERE id = $${keys.length + 1}`,
@@ -727,7 +740,7 @@ app.post('/api/mohon', async function(req, res) {
 
         if (db && kursus) {
             const courseRes = await db.query(
-                'SELECT tarikh_tutup, tarikh FROM courses WHERE tajuk = $1 LIMIT 1',
+                'SELECT tarikh_tutup, tarikh_akhir_permohonan, tarikh FROM courses WHERE tajuk = $1 LIMIT 1',
                 [kursus]
             );
             const courseInfo = courseRes.rows[0];
@@ -736,9 +749,10 @@ app.post('/api/mohon', async function(req, res) {
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
 
-                if (courseInfo.tarikh_tutup) {
-                    const closingDate = parseDateBackend(courseInfo.tarikh_tutup);
-                    if (closingDate && today >= closingDate) {
+                const tutupStr = courseInfo.tarikh_akhir_permohonan || courseInfo.tarikh_tutup;
+                if (tutupStr) {
+                    const closingDate = parseDateBackend(tutupStr);
+                    if (closingDate && today > closingDate) {
                         return res.status(403).json({ error: 'Permohonan sudah ditutup.' });
                     }
                 }
@@ -865,18 +879,50 @@ app.get('/api/admin/applications', async (req, res) => {
 app.put('/api/admin/applications/:id/status', async (req, res) => {
     try {
         const { id } = req.params;
-        const { status } = req.body || {};
+        const { status, ulasan_admin, ulasan, tarikh_lulus, accepted_at } = req.body || {};
 
-        const memItem = memoryApplications.find(a => a.id === id);
-        if (memItem) memItem.status = status;
+        const isApproved = status === 'Berjaya' || status === 'Lulus' || status === 'Hadir';
+        const finalAcceptedAt = isApproved ? (accepted_at || new Date().toISOString()) : null;
+        const finalTarikhLulus = isApproved
+            ? (tarikh_lulus || new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }))
+            : null;
+
+        const memItem = memoryApplications.find(a => String(a.id) === String(id));
+        if (memItem) {
+            memItem.status = status;
+            if (ulasan_admin !== undefined) memItem.ulasan_admin = ulasan_admin;
+            if (ulasan !== undefined) memItem.ulasan = ulasan;
+            memItem.tarikh_lulus = finalTarikhLulus;
+            memItem.accepted_at = finalAcceptedAt;
+        }
 
         const db = getDb();
         if (db) {
-            await db.query('UPDATE applications SET status = $1 WHERE id = $2', [status, id]);
+            const rawUpdate = {
+                status,
+                ulasan_admin,
+                ulasan,
+                tarikh_lulus: finalTarikhLulus,
+                accepted_at: finalAcceptedAt
+            };
+            const filteredUpdate = await filterExistingColumns(db, 'applications', rawUpdate);
+            const keys = Object.keys(filteredUpdate);
+
+            if (keys.length > 0) {
+                const values = Object.values(filteredUpdate);
+                const setClause = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
+                await db.query(`UPDATE applications SET ${setClause} WHERE id::text = $${keys.length + 1}`, [...values, String(id)]);
+            } else {
+                await db.query('UPDATE applications SET status = $1 WHERE id::text = $2', [status, String(id)]);
+            }
         }
 
         broadcastEvent({ type: 'APPLICATION_UPDATED' });
-        return res.status(200).json({ message: 'Status permohonan berjaya dikemas kini!' });
+        return res.status(200).json({
+            message: 'Status permohonan berjaya dikemas kini!',
+            tarikh_lulus: finalTarikhLulus,
+            accepted_at: finalAcceptedAt
+        });
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -885,11 +931,11 @@ app.put('/api/admin/applications/:id/status', async (req, res) => {
 app.delete('/api/admin/applications/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        memoryApplications = memoryApplications.filter(a => a.id !== id);
+        memoryApplications = memoryApplications.filter(a => String(a.id) !== String(id));
 
         const db = getDb();
         if (db) {
-            await db.query('DELETE FROM applications WHERE id = $1', [id]);
+            await db.query('DELETE FROM applications WHERE id::text = $1', [String(id)]);
         }
 
         broadcastEvent({ type: 'APPLICATION_UPDATED' });
@@ -1310,12 +1356,10 @@ app.put('/api/user/change-password', async (req, res) => {
     }
 });
 
-// Sajikan index.html untuk laluan utama
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Jalankan Server untuk Coolify / Hostinger
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server berjalan pada port ${PORT}`);

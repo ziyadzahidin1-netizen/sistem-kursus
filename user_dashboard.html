@@ -17,7 +17,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        /* ASAS FONT KORPORAT NIPIS */
         body, button, input, select, textarea {
             font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
             -webkit-font-smoothing: antialiased;
@@ -30,7 +29,6 @@
             color: #1e293b;
         }
 
-        /* HEADER DUA BARIS */
         .navbar-header-container {
             background-color: #0c2847 !important;
             border-bottom: 1px solid #002b58;
@@ -369,13 +367,28 @@
         }
         .btn-offer:hover { background-color: #0c2847; }
 
+        .btn-schedule {
+            background-color: #0f766e;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-schedule:hover { background-color: #115e59; }
+
         .custom-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         .custom-table th { text-align: left; padding: 12px 16px; font-size: 0.85rem; background-color: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600; }
         .custom-table td { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; vertical-align: middle; }
         .btn-action-del { background-color: #ef4444; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; transition: background 0.2s; }
         .btn-action-del:hover { background-color: #dc2626; }
 
-        /* MODAL OVERLAY & CONTAINER SIJIL / SURAT TAWARAN */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -411,7 +424,6 @@
             bottom: 0;
         }
 
-        /* GAYA KERTAS SURAT RASMI MOSTI (A4 LETTERHEAD) */
         .official-letter-paper {
             font-family: Arial, Helvetica, sans-serif !important;
             color: #000000;
@@ -474,7 +486,6 @@
             vertical-align: top;
         }
 
-        /* KAWALAN CETAKAN (PRINT CSS) UNTUK SIJIL.JPG & SURAT TAWARAN */
         @page {
             size: A4 portrait;
             margin: 0;
@@ -489,7 +500,6 @@
                 overflow: visible !important;
             }
 
-            /* Sembunyikan semua elemen luar modal sepenuhnya */
             body > *:not(.modal-overlay.show) {
                 display: none !important;
             }
@@ -516,7 +526,6 @@
                 background: transparent !important;
             }
 
-            /* Susun atur Surat Tawaran supaya muat 1 muka surat A4 tanpa header/footer browser */
             #offerPrintArea.official-letter-paper {
                 padding: 14mm 18mm !important;
                 margin: 0 !important;
@@ -553,7 +562,6 @@
                 margin-bottom: 8px !important;
             }
 
-            /* Susun atur Sijil */
             #certPrintArea {
                 padding: 10mm !important;
                 margin: 0 !important;
@@ -592,7 +600,6 @@
 </head>
 <body>
 
-    <!-- CONTAINER HEADER DUA BARIS -->
     <header class="navbar-header-container">
         <div class="header-top-row">
             <a href="index.html" class="logo">
@@ -641,7 +648,6 @@
         </div>
     </section>
 
-    <!-- BARIS TAB UTAMA DASHBOARD -->
     <div class="main-tabs-nav">
         <button class="tab-btn active" onclick="switchMainTab('tab-profil', this)"><i class="fa-solid fa-user"></i> Profil</button>
         <button class="tab-btn" onclick="switchMainTab('tab-senarai', this)"><i class="fa-solid fa-list-check"></i> Senarai Permohonan</button>
@@ -934,7 +940,7 @@
         </div>
     </div>
 
-    <!-- MODAL POPUP SIJIL PENYERTAAN (MENGGUNAKAN SIJIL.JPG + SUSUNAN MENEGAK BAWAH-BAWAH) -->
+    <!-- MODAL POPUP SIJIL PENYERTAAN -->
     <div id="certModal" class="modal-overlay">
         <div class="cert-modal-body">
             <div id="certPrintArea" style="text-align: center; background: #ffffff; padding: 15px;">
@@ -986,11 +992,11 @@
                     <table>
                         <tr>
                             <td>Rujukan Kami</td>
-                            <td>: MOSTI.500-8/2/1 JLD 23 ( &nbsp;&nbsp;&nbsp;&nbsp; )</td>
+                            <td>: <span id="offerReferenceCode">MOSTI.500-8/2/1 JLD ( )</span></td>
                         </tr>
                         <tr>
                             <td>Tarikh</td>
-                            <td>: <span id="offerLetterDate">November 2026</span></td>
+                            <td>: <span id="offerLetterDate">-</span></td>
                         </tr>
                     </table>
                 </div>
@@ -1013,7 +1019,7 @@
                 </p>
 
                 <p style="margin: 0 0 8px 0; text-align: justify;">
-                    2.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Dimaklumkan bahawa Kementerian Sains, Teknologi dan Inovasi (MOSTI) akan menganjurkan <strong id="offerCourseBodyTitle">Kursus Pemantapan Kesetiausahaan MOSTI Tahun 2026</strong> seperti ketetapan berikut:
+                    2.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Dimaklumkan bahawa Kementerian Sains, Teknologi dan Inovasi (MOSTI) akan menganjurkan <strong id="offerCourseBodyTitle">Kursus Pemantapan Kesetiausahaan MOSTI Tahun 2026</strong> seperti ketetapan YANG berikut:
                 </p>
 
                 <!-- BUTIRAN KURSUS -->
@@ -1037,11 +1043,6 @@
                         <td style="font-weight: bold;">Jadual Program</td>
                         <td>:</td>
                         <td>Lampiran A</td>
-                    </tr>
-                    <tr>
-                        <td style="font-weight: bold;">Senarai Peserta</td>
-                        <td>:</td>
-                        <td>Lampiran B</td>
                     </tr>
                 </table>
 
@@ -1118,12 +1119,10 @@
                 populateUserData();
                 setupNavbar();
 
-                // Muatkan senarai permohonan & kursus secara serentak tanpa menunggu satu sama lain
                 loadUserApplications();
                 loadAllCoursesForLookup();
                 loadEducationRecords();
 
-                // Tarik data profil terkini daripada pangkalan data Supabase
                 if (currentUser.ic) {
                     const res = await fetch(`/api/user/profile/${encodeURIComponent(currentUser.ic)}?t=${Date.now()}`, {
                         cache: 'no-store'
@@ -1138,14 +1137,12 @@
                 }
             } catch(e) { console.error(e); }
 
-            // Auto-kemaskini apabila pengguna kembali ke tab pelayar ini
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') {
                     loadUserApplications();
                 }
             });
 
-            // Auto-semak status permohonan setiap 5 saat supaya keputusan admin keluar pantas tanpa lag
             setInterval(() => {
                 if (document.visibilityState === 'visible') {
                     loadUserApplications();
@@ -1163,9 +1160,12 @@
 
         async function loadAllCoursesForLookup() {
             try {
-                const res = await fetch('/api/kursus');
+                const res = await fetch('/api/kursus?mode=fast');
                 if (res.ok) {
                     globalCoursesList = await res.json();
+                    if (globalUserApplications.length > 0) {
+                        renderApplicationTable(globalUserApplications);
+                    }
                 }
             } catch (err) {
                 console.warn('Gagal memuatkan senarai kursus untuk rujukan sijil:', err);
@@ -1176,6 +1176,73 @@
             if (!courseTitle || !globalCoursesList.length) return null;
             const cleanTarget = String(courseTitle).trim().toLowerCase();
             return globalCoursesList.find(c => String(c.tajuk || '').trim().toLowerCase() === cleanTarget) || null;
+        }
+
+        function formatRujukanFromCourse(courseInfo, appItem) {
+            if (courseInfo && courseInfo.rujukan_kami && String(courseInfo.rujukan_kami).trim() !== '') {
+                return String(courseInfo.rujukan_kami).trim();
+            }
+            if (courseInfo && courseInfo.rujukan_nombor !== undefined && courseInfo.rujukan_nombor !== null && String(courseInfo.rujukan_nombor).trim() !== '') {
+                return `MOSTI.500-8/2/1 JLD (${String(courseInfo.rujukan_nombor).trim()})`;
+            }
+            if (appItem && appItem.rujukan_kami && String(appItem.rujukan_kami).trim() !== '') {
+                return String(appItem.rujukan_kami).trim();
+            }
+            return 'MOSTI.500-8/2/1 JLD ( )';
+        }
+
+        function formatAdminAcceptDate(appItem) {
+            if (!appItem) return '-';
+            if (appItem.tarikh_lulus) {
+                return appItem.tarikh_lulus;
+            }
+            const rawDate = appItem.accepted_at || appItem.updated_at;
+            if (rawDate) {
+                const dt = new Date(rawDate);
+                if (!Number.isNaN(dt.getTime())) {
+                    return dt.toLocaleDateString('ms-MY', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                }
+            }
+            return '-';
+        }
+
+        async function handleOpenSchedule(index) {
+            const appItem = globalUserApplications[index] || {};
+            const courseName = appItem.nama_kursus || appItem.kursus || '-';
+            let courseInfo = findCourseDetails(courseName);
+            let jadual = (courseInfo && courseInfo.jadual_program) || appItem.jadual_program;
+
+            if ((!jadual || !jadual.data_url) && courseInfo && courseInfo.id) {
+                try {
+                    const res = await fetch('/api/kursus');
+                    if (res.ok) {
+                        const fullList = await res.json();
+                        globalCoursesList = fullList;
+                        const fullCourse = fullList.find(c => String(c.id) === String(courseInfo.id));
+                        if (fullCourse && fullCourse.jadual_program) {
+                            jadual = fullCourse.jadual_program;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Gagal mendapatkan jadual program penuh:', err);
+                }
+            }
+
+            if (jadual && jadual.data_url) {
+                const link = document.createElement('a');
+                link.href = jadual.data_url;
+                link.download = jadual.nama_fail || 'Jadual_Program.pdf';
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                alert('Jadual program untuk kursus ini belum dimuat naik.');
+            }
         }
 
         function handleNavSearch() {
@@ -1229,7 +1296,6 @@
         function populateUserData() {
             if (!currentUser) return;
 
-            // 1. Maklumat Peribadi
             document.getElementById('userBannerName').innerText = currentUser.nama || '-';
             document.getElementById('profNama').value = currentUser.nama || '';
             document.getElementById('profMyKad').value = currentUser.ic || '';
@@ -1251,7 +1317,6 @@
                 updateAllPassportImages(currentUser.gambar);
             }
 
-            // 2. Maklumat Perkhidmatan
             document.getElementById('srvJawatan').value = currentUser.jawatan || '';
             document.getElementById('srvGelaranJawatan').value = currentUser.gelaran_jawatan || currentUser.gelaranJawatan || '';
             document.getElementById('srvGredSSM').value = currentUser.gred_ssm || currentUser.gredSSM || '';
@@ -1271,7 +1336,6 @@
             document.getElementById('srvPenyeliaJawatan').value = currentUser.penyelia_jawatan || currentUser.penyeliaJawatan || '';
             document.getElementById('srvPenyeliaEmel').value = currentUser.penyelia_emel || currentUser.penyeliaEmel || '';
 
-            // 3. Maklumat Waris
             document.getElementById('emgNama').value = currentUser.kecemasan_nama || '';
             document.getElementById('emgHubungan').value = currentUser.kecemasan_hubungan || 'Waris Utama';
             document.getElementById('emgTel').value = currentUser.kecemasan_tel || '';
@@ -1575,14 +1639,12 @@
                 localList = JSON.parse(localStorage.getItem('user_applications_' + ic)) || [];
             } catch(e) { localList = []; }
 
-            // Papar data simpanan sementara jika jadual belum pernah dimuatkan
             if (localList.length > 0 && globalUserApplications.length === 0) {
                 globalUserApplications = localList;
                 renderApplicationTable(globalUserApplications);
             }
 
             try {
-                // Tarik rekod terkini dari Supabase tanpa cache
                 const res = await fetch(`/api/user/applications/${encodeURIComponent(ic)}?t=${Date.now()}`, {
                     cache: 'no-store'
                 });
@@ -1662,6 +1724,9 @@
                             <button class="btn-offer" onclick="openOfferModal(${index})" title="Paparkan Surat Tawaran">
                                 <i class="fa-solid fa-envelope-open-text"></i> Surat Tawaran
                             </button>
+                            <button class="btn-schedule" onclick="handleOpenSchedule(${index})" title="Jadual Program">
+                                <i class="fa-solid fa-calendar-days"></i> Jadual Program
+                            </button>
                         </div>
                     `
                     : `<span style="color: #94a3b8; font-size: 0.85rem;">-</span>`;
@@ -1701,98 +1766,108 @@
             lines.push(line.trim());
 
             let currentY = startY;
-            lines.forEach((l) => {
-                ctx.fillText(l, x, currentY);
-                currentY += lineHeight;
-            });
-
+            for (let i = 0; i < lines.length; i++) {
+                ctx.fillText(lines[i], x, currentY);
+                if (i < lines.length - 1) {
+                    currentY += lineHeight;
+                }
+            }
             return currentY;
         }
 
         function openCertModal(index) {
             const appItem = globalUserApplications[index] || {};
-            const courseName = appItem.nama_kursus || appItem.kursus || '-';
+            const namaPemohon = (appItem.nama_pemohon || appItem.nama || (currentUser && currentUser.nama) || 'NAMA PESERTA').toUpperCase();
+            const icPemohon = appItem.ic || appItem.user_ic || (currentUser && currentUser.ic) || '-';
+            const courseName = (appItem.nama_kursus || appItem.kursus || 'KURSUS LATIHAN MOSTI').toUpperCase();
             const courseInfo = findCourseDetails(courseName);
 
-            const participantName = (appItem.nama_pemohon || appItem.nama || (currentUser && currentUser.nama) || document.getElementById('profNama')?.value || '-').toUpperCase();
-            const participantIc = (appItem.ic || appItem.user_ic || (currentUser && currentUser.ic) || document.getElementById('profMyKad')?.value || '-').toUpperCase();
-            const courseVenue = ((courseInfo && courseInfo.tempat) || appItem.tempat || 'KEMENTERIAN SAINS, TEKNOLOGI DAN INOVASI (MOSTI), PUTRAJAYA').toUpperCase();
-            
-            let rawDate = (courseInfo && courseInfo.tarikh) || appItem.tarikh || '';
-            if (!rawDate && appItem.created_at) {
-                rawDate = new Date(appItem.created_at).toLocaleDateString('ms-MY', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                });
+            let dateText = (courseInfo && courseInfo.tarikh) || '';
+            if (!dateText) {
+                dateText = appItem.created_at ? new Date(appItem.created_at).toLocaleDateString('ms-MY') : new Date().toLocaleDateString('ms-MY');
             }
-            const courseDate = (rawDate || '-').toUpperCase();
+            const venueText = (courseInfo && courseInfo.tempat) || 'Kementerian Sains, Teknologi dan Inovasi (MOSTI), Putrajaya';
 
             const canvas = document.getElementById('certCanvas');
             const ctx = canvas.getContext('2d');
-            const img = new Image();
 
-            img.onload = function() {
-                const w = img.naturalWidth || 2481;
-                const h = img.naturalHeight || 3508;
-                canvas.width = w;
-                canvas.height = h;
+            const bgImg = new Image();
+            bgImg.crossOrigin = 'anonymous';
+            bgImg.src = 'sijil.jpg';
 
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, w, h);
+            bgImg.onload = function() {
+                canvas.width = bgImg.naturalWidth || 1600;
+                canvas.height = bgImg.naturalHeight || 1131;
 
-                const headerCutY = h * 0.305;
-                ctx.drawImage(img, 0, 0, w, headerCutY, 0, 0, w, headerCutY);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
 
-                ctx.fillStyle = '#000000';
+                const w = canvas.width;
+                const h = canvas.height;
+                const centerX = w * 0.5;
+                const maxTextWidth = w * 0.68;
+
                 ctx.textAlign = 'center';
-                ctx.textBaseline = 'top';
+                ctx.fillStyle = '#0c2847';
 
-                let cursorY = h * 0.320;
-                const centerX = w / 2;
-                const maxTextWidth = w * 0.78;
+                let y = h * 0.36;
+                ctx.font = `bold ${Math.round(w * 0.025)}px "Plus Jakarta Sans", Arial, sans-serif`;
+                y = drawWrappedTextFlow(ctx, namaPemohon, centerX, y, maxTextWidth, Math.round(w * 0.032));
 
-                ctx.font = `bold ${Math.round(w * 0.025)}px Arial, sans-serif`;
-                cursorY = drawWrappedTextFlow(ctx, participantName, centerX, cursorY, maxTextWidth, Math.round(h * 0.028));
+                y += Math.round(h * 0.038);
+                ctx.font = `600 ${Math.round(w * 0.0155)}px "Open Sans", Arial, sans-serif`;
+                ctx.fillStyle = '#334155';
+                y = drawWrappedTextFlow(ctx, `NO. KAD PENGENALAN: ${icPemohon}`, centerX, y, maxTextWidth, Math.round(w * 0.022));
 
-                cursorY += h * 0.005;
-                ctx.font = `bold ${Math.round(w * 0.023)}px Arial, sans-serif`;
-                cursorY = drawWrappedTextFlow(ctx, participantIc, centerX, cursorY, maxTextWidth, Math.round(h * 0.026));
+                y += Math.round(h * 0.052);
+                ctx.font = `bold ${Math.round(w * 0.021)}px "Plus Jakarta Sans", Arial, sans-serif`;
+                ctx.fillStyle = '#003d7c';
+                y = drawWrappedTextFlow(ctx, courseName, centerX, y, maxTextWidth, Math.round(w * 0.028));
 
-                cursorY += h * 0.032;
-                ctx.font = `normal ${Math.round(w * 0.022)}px Arial, sans-serif`;
-                ctx.fillText('telah menyertai', centerX, cursorY);
-                cursorY += h * 0.032;
+                y += Math.round(h * 0.042);
+                ctx.font = `600 ${Math.round(w * 0.0155)}px "Open Sans", Arial, sans-serif`;
+                ctx.fillStyle = '#1e293b';
+                y = drawWrappedTextFlow(ctx, `TARIKH: ${dateText}`, centerX, y, maxTextWidth, Math.round(w * 0.022));
 
-                ctx.font = `bold ${Math.round(w * 0.022)}px Arial, sans-serif`;
-                cursorY = drawWrappedTextFlow(ctx, courseName.toUpperCase(), centerX, cursorY, maxTextWidth, Math.round(h * 0.026));
+                y += Math.round(h * 0.036);
+                ctx.font = `600 ${Math.round(w * 0.0155)}px "Open Sans", Arial, sans-serif`;
+                ctx.fillStyle = '#1e293b';
+                drawWrappedTextFlow(ctx, `TEMPAT: ${venueText}`, centerX, y, maxTextWidth, Math.round(w * 0.022));
 
-                cursorY += h * 0.030;
-                ctx.font = `normal ${Math.round(w * 0.022)}px Arial, sans-serif`;
-                ctx.fillText('bertempat di', centerX, cursorY);
-                cursorY += h * 0.032;
-
-                ctx.font = `bold ${Math.round(w * 0.020)}px Arial, sans-serif`;
-                cursorY = drawWrappedTextFlow(ctx, courseVenue, centerX, cursorY, maxTextWidth, Math.round(h * 0.025));
-
-                cursorY += h * 0.030;
-                ctx.font = `normal ${Math.round(w * 0.022)}px Arial, sans-serif`;
-                ctx.fillText('pada', centerX, cursorY);
-                cursorY += h * 0.032;
-
-                ctx.font = `bold ${Math.round(w * 0.021)}px Arial, sans-serif`;
-                cursorY = drawWrappedTextFlow(ctx, courseDate, centerX, cursorY, maxTextWidth, Math.round(h * 0.025));
-
-                const footerSrcY = h * 0.555;
-                const footerSrcH = h * 0.220;
-                const footerDestY = Math.max(cursorY + (h * 0.045), h * 0.68);
-                ctx.drawImage(img, 0, footerSrcY, w, footerSrcH, 0, footerDestY, w, footerSrcH);
+                document.getElementById('certModal').classList.add('show');
             };
 
-            img.src = 'sijil.jpg';
-            document.getElementById('certModal').classList.add('show');
+            bgImg.onerror = function() {
+                canvas.width = 1600;
+                canvas.height = 1131;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#0c2847';
+                ctx.font = 'bold 42px Arial, sans-serif';
+                ctx.fillText('SIJIL PENYERTAAN', 800, 160);
+
+                ctx.font = 'bold 38px Arial, sans-serif';
+                ctx.fillText(namaPemohon, 800, 340);
+
+                ctx.font = '24px Arial, sans-serif';
+                ctx.fillText(`NO. KAD PENGENALAN: ${icPemohon}`, 800, 400);
+
+                ctx.font = 'bold 32px Arial, sans-serif';
+                ctx.fillText(courseName, 800, 500);
+
+                ctx.font = '24px Arial, sans-serif';
+                ctx.fillText(`TARIKH: ${dateText}`, 800, 570);
+                ctx.fillText(`TEMPAT: ${venueText}`, 800, 620);
+
+                document.getElementById('certModal').classList.add('show');
+            };
         }
 
         function downloadCertImage() {
             const canvas = document.getElementById('certCanvas');
+            if (!canvas) return;
             const link = document.createElement('a');
             link.download = 'Sijil_Penyertaan_MOSTI.jpg';
             link.href = canvas.toDataURL('image/jpeg', 0.95);
@@ -1805,20 +1880,27 @@
 
         function openOfferModal(index) {
             const appItem = globalUserApplications[index] || {};
-            const courseName = appItem.nama_kursus || appItem.kursus || 'KURSUS PEMANTAPAN KESETIAUSAHAAN MOSTI TAHUN 2026';
+            const namaPemohon = appItem.nama_pemohon || appItem.nama || (currentUser && currentUser.nama) || 'TUAN/PUAN';
+            const courseName = appItem.nama_kursus || appItem.kursus || 'Kursus Latihan MOSTI';
             const courseInfo = findCourseDetails(courseName);
 
-            const userName = (appItem.nama_pemohon || appItem.nama || (currentUser && currentUser.nama) || 'SEPERTI DI LAMPIRAN').toUpperCase();
-            const userDept = appItem.jabatan || (currentUser && currentUser.jabatan) || '';
-            const courseDate = (courseInfo && courseInfo.tarikh) || appItem.tarikh || '20 hingga 23 November 2026';
-            const courseVenue = (courseInfo && courseInfo.tempat) || appItem.tempat || 'Langkapuri Resort, Langkawi, Kedah';
+            const rujukanText = formatRujukanFromCourse(courseInfo, appItem);
+            const tarikhAdminAccept = formatAdminAcceptDate(appItem);
 
-            document.getElementById('offerRecipientName').innerText = userName;
-            document.getElementById('offerRecipientUnit').innerText = userDept;
-            document.getElementById('offerCourseTitle').innerText = courseName.toUpperCase();
-            document.getElementById('offerCourseBodyTitle').innerText = courseName;
-            document.getElementById('offerCourseDate').innerText = courseDate;
-            document.getElementById('offerCourseVenue').innerText = courseVenue;
+            const dateText = (courseInfo && courseInfo.tarikh) || 'Seperti yang ditetapkan';
+            const venueText = (courseInfo && courseInfo.tempat) || 'Kementerian Sains, Teknologi dan Inovasi (MOSTI), Putrajaya';
+            const timeText = (courseInfo && courseInfo.masa) || '3.00 petang';
+            const unitText = appItem.jabatan || (currentUser && (currentUser.bahagian || currentUser.jabatan)) || '';
+
+            document.getElementById('offerReferenceCode').textContent = rujukanText;
+            document.getElementById('offerLetterDate').textContent = tarikhAdminAccept;
+            document.getElementById('offerRecipientName').textContent = String(namaPemohon).toUpperCase();
+            document.getElementById('offerRecipientUnit').textContent = unitText;
+            document.getElementById('offerCourseTitle').textContent = String(courseName).toUpperCase();
+            document.getElementById('offerCourseBodyTitle').textContent = courseName;
+            document.getElementById('offerCourseDate').textContent = dateText;
+            document.getElementById('offerCourseVenue').textContent = venueText;
+            document.getElementById('offerCourseTime').textContent = timeText;
 
             document.getElementById('offerModal').classList.add('show');
         }
@@ -1827,38 +1909,91 @@
             document.getElementById('offerModal').classList.remove('show');
         }
 
-        function handlePassportUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                const base64Image = e.target.result;
-                updateAllPassportImages(base64Image);
-                if(!currentUser) currentUser = {};
-                currentUser.gambar = base64Image;
-                saveProfileData(new Event('submit'));
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function switchMainTab(tabId, element) {
+        function switchMainTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            element.classList.add('active');
+
             document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
 
             if (tabId === 'tab-senarai') {
                 loadUserApplications();
             }
         }
 
-        function switchSubTab(subTabId, element) {
+        function switchSubTab(subId, btnElement) {
+            document.querySelectorAll('.sub-content').forEach(sub => sub.style.display = 'none');
             document.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.sub-content').forEach(content => content.style.display = 'none');
-            element.classList.add('active');
-            document.getElementById(subTabId).style.display = 'block';
+
+            document.getElementById(subId).style.display = 'block';
+            btnElement.classList.add('active');
+
+            if (subId === 'sub-pendidikan') {
+                loadEducationRecords();
+            }
+        }
+
+        function handlePassportUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.match(/image\/(jpeg|jpg|png)/)) {
+                alert('Hanya gambar format JPG, JPEG atau PNG dibenarkan!');
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Saiz gambar melebihi had maksimum 2MB!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const imgDataUrl = e.target.result;
+                updateAllPassportImages(imgDataUrl);
+
+                const ic = currentUser ? currentUser.ic : document.getElementById('profMyKad').value;
+                if (!ic) return;
+
+                try {
+                    const res = await fetch('/api/user/profile', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            ic: ic,
+                            nama: document.getElementById('profNama').value,
+                            gelaran: document.getElementById('profGelaran').value,
+                            emelRasmi: document.getElementById('profEmelRasmi').value,
+                            emelPeribadi: document.getElementById('profEmelPeribadi').value,
+                            telPejabat: document.getElementById('profTelPejabat').value,
+                            telBimbit: document.getElementById('profTelBimbit').value,
+                            alamatRumah: document.getElementById('profAlamatRumah').value,
+                            alamat1: document.getElementById('profAlamat1').value,
+                            alamat2: document.getElementById('profAlamat2').value,
+                            alamat3: document.getElementById('profAlamat3').value,
+                            poskod: document.getElementById('profPoskod').value,
+                            bandar: document.getElementById('profBandar').value,
+                            negeri: document.getElementById('profNegeri').value,
+                            sejarahPenyakit: document.getElementById('profSejarahPenyakit').value,
+                            gambar: imgDataUrl
+                        })
+                    });
+                    if (res.ok) {
+                        if (currentUser) {
+                            currentUser.gambar = imgDataUrl;
+                            sessionStorage.setItem('user', JSON.stringify(currentUser));
+                            localStorage.setItem('user', JSON.stringify(currentUser));
+                        }
+                        alert('Gambar pasport berjaya dikemas kini!');
+                    } else {
+                        alert('Gagal menyimpan gambar ke pangkalan data.');
+                    }
+                } catch (err) {
+                    alert('Ralat Server: ' + err.message);
+                }
+            };
+            reader.readAsDataURL(file);
         }
     </script>
 </body>
 </html>
-```[cite: 2]

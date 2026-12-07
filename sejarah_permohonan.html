@@ -17,9 +17,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        /* =========================================================
-           TIPOGRAFI UTAMA (GAYA GAMBAR RUJUKAN & INDEX.HTML)
-           ========================================================= */
         body, button, input, select, textarea {
             font-family: 'Roboto', 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
             -webkit-font-smoothing: antialiased;
@@ -32,9 +29,6 @@
             padding: 0;
         }
 
-        /* =========================================================
-           BAR UTILITI GELAP PALING ATAS (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
         .kpt-top-utility-bar {
             background-color: #0b1633;
             color: #ffffff;
@@ -79,9 +73,6 @@
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
 
-        /* =========================================================
-           GAYA NAVBAR (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
         .navbar-header-container {
             background-color: #ffffff !important;
             border-bottom: 1px solid #e2e8f0;
@@ -276,7 +267,6 @@
             color: #003d7c;
         }
 
-        /* User Dropdown */
         .user-dropdown-container {
             position: relative;
             display: inline-block;
@@ -349,9 +339,6 @@
             background-color: #fef2f2;
         }
 
-        /* =========================================================
-           BANNER HALUS DI ATAS (GAYA HEADER GAMBAR RUJUKAN)
-           ========================================================= */
         .nus-top-banner-strip {
             width: 100%;
             height: 54px;
@@ -368,9 +355,6 @@
             letter-spacing: 0.2px;
         }
 
-        /* =========================================================
-           SUSUNAN SEJARAH PERMOHONAN (GAYA MINIMALIS GAMBAR RUJUKAN)
-           ========================================================= */
         .nus-page-wrapper {
             max-width: 1220px;
             margin: 0 auto;
@@ -378,7 +362,6 @@
             box-sizing: border-box;
         }
 
-        /* Bahagian Atas: 2 Kolum (Kiri: Tajuk & Penerangan | Kanan: Kad Ringkasan & Tapisan) */
         .nus-intro-split {
             display: flex;
             flex-wrap: wrap;
@@ -436,7 +419,6 @@
             text-decoration: underline;
         }
 
-        /* Kotak Putih Bersegi Tajam di Sebelah Kanan (Sama seperti kotak sebelah kanan dalam gambar) */
         .nus-intro-right {
             flex: 1 1 460px;
         }
@@ -488,9 +470,6 @@
             color: #0b3c5d;
         }
 
-        /* =========================================================
-           KAD JADUAL SEJARAH PERMOHONAN (GAYA PUTIH BERSIH & RINGAN)
-           ========================================================= */
         .nus-table-card {
             background-color: #ffffff;
             border: 1px solid #e5e7eb;
@@ -689,9 +668,6 @@
             color: #ffffff;
         }
 
-        /* =========================================================
-           FOOTER (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
         .nus-style-footer {
             background-color: #f4f4f6;
             color: #333333;
@@ -816,9 +792,6 @@
             background-color: #ef7c00;
         }
 
-        /* =========================================================
-           RESPONSIF MOBILE (<= 768px)
-           ========================================================= */
         @media screen and (max-width: 768px) {
             .kpt-top-utility-bar {
                 padding: 6px 12px;
@@ -897,12 +870,7 @@
 </head>
 <body id="top-page">
 
-    <!-- =========================================================
-         NAVBAR PENUH (SAMA SEPERTI INDEX.HTML)
-         ========================================================= -->
     <header class="navbar-header-container">
-        
-        <!-- BAR UTILITI GELAP PALING ATAS -->
         <div class="kpt-top-utility-bar">
             <div class="utility-left">
                 <a href="https://www.facebook.com/officialmosti/?locale=ms_MY" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
@@ -928,7 +896,6 @@
             </div>
         </div>
 
-        <!-- BARIS LOGO & AKAUN -->
         <div class="header-top-row">
             <a href="index.html" class="logo">
                 <img src="logo.png" alt="Logo Portal Kursus MOSTI" class="logo-img">
@@ -949,7 +916,6 @@
             </div>
         </div>
 
-        <!-- BARIS MENU NAVIGASI BAWAH -->
         <div class="header-bottom-nav" id="mobile-nav-drawer">
             <nav>
                 <ul class="nav-links-sub" id="nav-links">
@@ -971,17 +937,12 @@
         </div>
     </header>
 
-    <!-- BANNER HALUS DI BAWAH NAVBAR (GAYA HEADER GAMBAR RUJUKAN) -->
     <div class="nus-top-banner-strip">
         <span>Pengurusan Rekod Permohonan Latihan &amp; Pembangunan Bakat STIE MOSTI</span>
     </div>
 
-    <!-- =========================================================
-         KANDUNGAN UTAMA (GAYA MINIMALIS GAMBAR RUJUKAN)
-         ========================================================= -->
     <main class="nus-page-wrapper">
         
-        <!-- Bahagian Atas: 2 Kolum (Kiri: Tajuk & Pautan Oren | Kanan: Kotak Putih Ringkasan) -->
         <section class="nus-intro-split">
             <div class="nus-intro-left">
                 <h1 class="nus-main-heading">Sejarah Permohonan</h1>
@@ -1028,7 +989,6 @@
             </div>
         </section>
 
-        <!-- Bahagian Jadual Permohonan -->
         <section class="nus-table-card">
             <div class="nus-filter-toolbar">
                 <div class="nus-filter-controls">
@@ -1070,9 +1030,6 @@
 
     </main>
 
-    <!-- =========================================================
-         FOOTER (SAMA SEPERTI INDEX.HTML)
-         ========================================================= -->
     <footer id="contact-section">
         <div class="nus-style-footer">
             <h2 class="nus-footer-title">Hubungi Kami</h2>
@@ -1139,7 +1096,6 @@
             loadAllApplications();
             initAdminApplicationsRealtime();
 
-            // Tutup dropdown/mobile menu apabila klik di luar
             document.addEventListener('click', (e) => {
                 const dropdown = document.getElementById('userMenuDropdown');
                 const btn = document.getElementById('userMenuBtn');
@@ -1157,9 +1113,6 @@
             });
         });
 
-        /* =========================================================
-           FUNGSI NAVBAR (SAMA SEPERTI INDEX.HTML)
-           ========================================================= */
         function toggleMobileNav() {
             const navDrawer = document.getElementById('mobile-nav-drawer');
             const hamburgerIcon = document.getElementById('hamburger-icon');
@@ -1237,9 +1190,6 @@
             window.location.href = 'login.html';
         }
 
-        /* =========================================================
-           FUNGSI REALTIME & PENGURUSAN PERMOHONAN
-           ========================================================= */
         function initAdminApplicationsRealtime() {
             if (!!window.EventSource) {
                 const eventSource = new EventSource('/api/events');
@@ -1434,12 +1384,24 @@
         async function updateAppStatus(id, newStatus) {
             const textarea = document.getElementById(`ulasan_${id}`);
             const ulasanText = textarea ? textarea.value.trim() : '';
+            const acceptedAtIso = new Date().toISOString();
+            const tarikhLulusFormatted = new Date().toLocaleDateString('ms-MY', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
 
             try {
                 const res = await fetch(`/api/admin/applications/${id}/status`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ status: newStatus, ulasan_admin: ulasanText, ulasan: ulasanText })
+                    body: JSON.stringify({
+                        status: newStatus,
+                        ulasan_admin: ulasanText,
+                        ulasan: ulasanText,
+                        tarikh_lulus: newStatus === 'Berjaya' ? tarikhLulusFormatted : null,
+                        accepted_at: newStatus === 'Berjaya' ? acceptedAtIso : null
+                    })
                 });
 
                 if (!res.ok) {
@@ -1451,6 +1413,10 @@
                 const appIndex = allGlobalApps.findIndex(a => String(a.id) === String(id));
                 if (appIndex !== -1) {
                     allGlobalApps[appIndex].status = newStatus;
+                    if (newStatus === 'Berjaya') {
+                        allGlobalApps[appIndex].tarikh_lulus = tarikhLulusFormatted;
+                        allGlobalApps[appIndex].accepted_at = acceptedAtIso;
+                    }
                     if (ulasanText) {
                         allGlobalApps[appIndex].ulasan_admin = ulasanText;
                         allGlobalApps[appIndex].ulasan = ulasanText;
@@ -1464,6 +1430,10 @@
                         const userAppIdx = userApps.findIndex(a => String(a.id) === String(id));
                         if (userAppIdx !== -1) {
                             userApps[userAppIdx].status = newStatus;
+                            if (newStatus === 'Berjaya') {
+                                userApps[userAppIdx].tarikh_lulus = tarikhLulusFormatted;
+                                userApps[userAppIdx].accepted_at = acceptedAtIso;
+                            }
                             if (ulasanText) {
                                 userApps[userAppIdx].ulasan_admin = ulasanText;
                                 userApps[userAppIdx].ulasan = ulasanText;
