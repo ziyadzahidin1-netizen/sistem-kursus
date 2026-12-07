@@ -912,6 +912,7 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
         const db = getDb();
 
         if (moduleName === 'kertas_perakuan') {
+            const wfObj = payload.workflowObj || payload.workflow || { stage: 'draft' };
             const dbRecord = {
                 rekod_id: payload.rekod_id || 'kp_default',
                 admin_email: payload.adminEmail || '',
@@ -920,7 +921,7 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
                 tarikh_ppk: payload.tarikh || '-',
                 lokasi: payload.lokasi || '-',
                 jumlah_kos: payload.jumlahKos || '0.00',
-                status_workflow: payload.status_workflow || 'draft',
+                status_workflow: payload.status_workflow || wfObj.stage || 'draft',
                 rujukan: payload.rujukan || '',
                 tarikh_atas: payload.tarikhAtas || '',
                 rujukan2: payload.rujukan2 || '',
@@ -935,7 +936,7 @@ app.post('/api/admin/latihan-modul/:moduleName', async (req, res) => {
                 syor_html: payload.syorHtml || '',
                 penyedia_html: payload.penyediaHtml || '',
                 senarai_semak: JSON.stringify(payload.senaraiSemak || []),
-                workflow: JSON.stringify(payload.workflowObj || {}),
+                workflow: JSON.stringify(wfObj),
                 modul_data: JSON.stringify(payload.modul_data || {}),
                 masa_simpan: payload.masaSimpan || new Date().toLocaleString('ms-MY'),
                 updated_at: new Date().toISOString()
@@ -1005,16 +1006,35 @@ app.get('/api/admin/kertas-perakuan/all', async (req, res) => {
 app.delete('/api/admin/kertas-perakuan/:rekodId', async (req, res) => {
     try {
         const { rekodId } = req.params;
-        memoryKertasPerakuanList = memoryKertasPerakuanList.filter(x => x.rekod_id !== rekodId);
+        const decodedId = decodeURIComponent(rekodId || '').trim();
+
+        if (!decodedId) {
+            return res.status(400).json({ error: 'rekodId diperlukan untuk memadam.' });
+        }
+
+        memoryKertasPerakuanList = memoryKertasPerakuanList.filter(
+            x => String(x.rekod_id) !== decodedId && String(x.id) !== decodedId
+        );
 
         const db = getDb();
-        if (db) {
-            await db.query('DELETE FROM admin_kertas_perakuan WHERE rekod_id = $1', [rekodId]);
+        if (!db) {
+            return res.status(500).json({ error: 'Sambungan pangkalan data PostgreSQL tidak tersedia.' });
         }
+
+        const delRes = await db.query(
+            `DELETE FROM admin_kertas_perakuan
+             WHERE rekod_id = $1 OR id::text = $1`,
+            [decodedId]
+        );
+
         broadcastEvent({ type: 'ADMIN_MODULE_UPDATED', module: 'kertas_perakuan' });
-        return res.status(200).json({ message: 'Kertas Perakuan berjaya dipadam dari pangkalan data!' });
+
+        return res.status(200).json({
+            message: 'Kertas Perakuan berjaya dipadam dari pangkalan data!',
+            deletedCount: delRes.rowCount
+        });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: 'Ralat Server: ' + error.message });
     }
 });
 
@@ -1027,7 +1047,7 @@ app.get('/api/admin/latihan-modul/:moduleName', async (req, res) => {
         if (db) {
             if (moduleName === 'kertas_perakuan') {
                 const result = rekod_id
-                    ? await db.query('SELECT * FROM admin_kertas_perakuan WHERE rekod_id = $1 LIMIT 1', [rekod_id])
+                    ? await db.query('SELECT * FROM admin_kertas_perakuan WHERE rekod_id = $1 OR id::text = $1 LIMIT 1', [rekod_id])
                     : await db.query('SELECT * FROM admin_kertas_perakuan ORDER BY updated_at DESC LIMIT 1');
                 if (result.rows[0]) return res.status(200).json(result.rows[0]);
             } else {
@@ -1182,7 +1202,7 @@ app.get('/api/user/education/:ic', async (req, res) => {
 
         return res.status(200).json(result.rows || []);
     } catch (error) {
-        return res.status(200).json([]);
+        return res.status(500).json({ error: error.message });
     }
 });
 
@@ -1191,14 +1211,20 @@ app.post('/api/user/education', async (req, res) => {
         const db = getDb();
         if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
-        const { ic, peringkat, institusi, bidang, tahun, keputusan } = req.body || {};
-        if (!ic || !peringkat || !institusi) {
-            return res.status(400).json({ error: 'Sila lengkapkan maklumat wajib!' });
+        const { user_ic, taraf, bidang, institusi, tahun } = req.body || {};
+        if (!user_ic || !taraf || !institusi) {
+            return res.status(400).json({ error: 'Sila lengkapkan taraf pendidikan, bidang, dan institusi!' });
         }
 
+        const rawData = { user_ic: String(user_ic).trim(), taraf, bidang, institusi, tahun };
+        const safePayload = await filterExistingColumns(db, 'user_education', rawData);
+        const keys = Object.keys(safePayload);
+        const values = Object.values(safePayload);
+        const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+
         const result = await db.query(
-            'INSERT INTO user_education (user_ic, peringkat, institusi, bidang, tahun, keputusan) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
-            [String(ic).trim(), peringkat, institusi, bidang, tahun, keputusan]
+            `INSERT INTO user_education (${keys.join(', ')}) VALUES (${placeholders}) RETURNING *`,
+            values
         );
 
         return res.status(201).json({ message: 'Rekod pendidikan berjaya ditambah!', data: result.rows });
@@ -1214,43 +1240,83 @@ app.delete('/api/user/education/:id', async (req, res) => {
 
         const { id } = req.params;
         await db.query('DELETE FROM user_education WHERE id = $1', [id]);
-
         return res.status(200).json({ message: 'Rekod pendidikan berjaya dipadam!' });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
     }
 });
 
+// 8. API SEJARAH PERMOHONAN USER
 app.get('/api/user/applications/:ic', async (req, res) => {
     try {
-        const db = getDb();
         const { ic } = req.params;
         const cleanIc = String(ic).trim();
 
+        const db = getDb();
+        let dbApps = [];
+
         if (db) {
-            const result = await db.query(
-                'SELECT * FROM applications WHERE ic = $1 OR user_ic = $1 ORDER BY created_at DESC',
-                [cleanIc]
-            );
-            if (result.rows && result.rows.length > 0) return res.status(200).json(result.rows);
+            try {
+                const res1 = await db.query('SELECT * FROM applications WHERE ic = $1 ORDER BY created_at DESC', [cleanIc]);
+                dbApps = res1.rows || [];
+            } catch (e) {}
+
+            try {
+                const res2 = await db.query('SELECT * FROM applications WHERE user_ic = $1 ORDER BY created_at DESC', [cleanIc]);
+                if (res2.rows && res2.rows.length > 0) {
+                    const existingIds = new Set(dbApps.map(a => a.id));
+                    for (const row of res2.rows) {
+                        if (!existingIds.has(row.id)) dbApps.push(row);
+                    }
+                }
+            } catch (e) {}
         }
 
-        const userMemData = memoryApplications.filter(a => a.ic === cleanIc || a.user_ic === cleanIc);
-        return res.status(200).json(userMemData);
+        const memApps = memoryApplications.filter(a => a.ic === cleanIc || a.user_ic === cleanIc);
+        const combined = [...dbApps, ...memApps];
+
+        return res.status(200).json(combined);
     } catch (error) {
-        return res.status(200).json([]);
+        const cleanIc = String(req.params.ic).trim();
+        const memApps = memoryApplications.filter(a => a.ic === cleanIc || a.user_ic === cleanIc);
+        return res.status(200).json(memApps);
     }
 });
 
-app.use('/api/*', (req, res) => {
-    return res.status(404).json({ error: 'Route API tidak wujud.' });
+// 9. API TUKAR KATA LALUAN
+app.put('/api/user/change-password', async (req, res) => {
+    try {
+        const db = getDb();
+        if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
+
+        const { ic, currentPassword, newPassword } = req.body || {};
+        if (!ic || !currentPassword || !newPassword) {
+            return res.status(400).json({ error: 'Sila lengkapkan semua medan kata laluan!' });
+        }
+
+        const userRes = await db.query('SELECT * FROM users WHERE ic = $1 LIMIT 1', [String(ic).trim()]);
+        const user = userRes.rows[0];
+        if (!user) return res.status(404).json({ error: 'Pengguna tidak dijumpai.' });
+
+        const isMatch = await bcrypt.compare(currentPassword, user.password);
+        if (!isMatch) return res.status(400).json({ error: 'Kata laluan semasa tidak sah!' });
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await db.query('UPDATE users SET password = $1 WHERE id = $2', [hashedPassword, user.id]);
+
+        return res.status(200).json({ message: 'Kata laluan berjaya dikemas kini!' });
+    } catch (error) {
+        return res.status(500).json({ error: 'Ralat Server: ' + error.message });
+    }
 });
 
-if (!process.env.VERCEL) {
-    const PORT = process.env.PORT || 5000;
-    app.listen(PORT, function() {
-        console.log('Server berjalan di http://localhost:' + PORT);
-    });
-}
+// Sajikan index.html untuk laluan utama
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
 
-module.exports = app;
+// Jalankan Server untuk Coolify / Hostinger
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server berjalan pada port ${PORT}`);
+});

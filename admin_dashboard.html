@@ -2217,21 +2217,31 @@
         function getWorkflowObject() {
             try {
                 const raw = localStorage.getItem('kertas_perakuan_workflow');
-                return raw ? JSON.parse(raw) : {};
+                return raw ? JSON.parse(raw) : { stage: 'draft' };
             } catch (e) {
-                return {};
+                return { stage: 'draft' };
             }
+        }
+
+        function setWorkflowObject(wfObj) {
+            const normalized = {
+                stage: 'draft',
+                ...(wfObj || {})
+            };
+            localStorage.setItem('kertas_perakuan_workflow', JSON.stringify(normalized));
+            return normalized;
         }
 
         // PERINGKAT 1 -> PERINGKAT 2: ADMIN HANTAR KE SUB (W) PSM
         async function hantarKeSubw() {
             janaKertasPerakuanRasmi();
 
-            const wf = {
+            const prevWf = getWorkflowObject();
+            setWorkflowObject({
+                ...prevWf,
                 stage: 'pending_subw',
                 tarikhHantarAdmin: new Date().toLocaleString('ms-MY')
-            };
-            localStorage.setItem('kertas_perakuan_workflow', JSON.stringify(wf));
+            });
             checkWorkflowStatus();
             await simpanKertasPerakuan(false);
             alert('Kertas Perakuan telah berjaya disimpan ke Supabase dan dihantar ke SUB (W) PSM untuk semakan & pengesahan!');
@@ -2245,15 +2255,17 @@
                 return;
             }
 
-            const wf = getWorkflowObject();
-            wf.stage = 'pending_perolehan';
-            wf.statusSubw = document.getElementById('subw_status_select').value;
-            wf.namaSubw = document.getElementById('subw_nama_input').value.trim();
-            wf.ulasanSubw = document.getElementById('subw_ulasan_input').value.trim();
-            wf.signatureImgSubw = signaturePads.subw.toDataURL();
-            wf.tarikhSubw = new Date().toLocaleDateString('ms-MY');
+            const prevWf = getWorkflowObject();
+            const wf = setWorkflowObject({
+                ...prevWf,
+                stage: 'pending_perolehan',
+                statusSubw: document.getElementById('subw_status_select').value,
+                namaSubw: document.getElementById('subw_nama_input').value.trim(),
+                ulasanSubw: document.getElementById('subw_ulasan_input').value.trim(),
+                signatureImgSubw: signaturePads.subw.toDataURL(),
+                tarikhSubw: new Date().toLocaleDateString('ms-MY')
+            });
 
-            localStorage.setItem('kertas_perakuan_workflow', JSON.stringify(wf));
             checkWorkflowStatus();
             await simpanKertasPerakuan(false);
             alert('Pengesahan SUB (W) PSM berjaya disimpan ke Supabase dan dihantar ke pihak PEROLEHAN!');
@@ -2267,15 +2279,17 @@
                 return;
             }
 
-            const wf = getWorkflowObject();
-            wf.stage = 'pending_pbm';
-            wf.pegawaiPerolehanNama = document.getElementById('perolehan_pegawai_nama').value.trim();
-            wf.pegawaiPerolehanJawatan = document.getElementById('perolehan_pegawai_jawatan').value.trim();
-            wf.ulasanPerolehan = document.getElementById('perolehan_ulasan_input').value.trim();
-            wf.signatureImgPerolehan = signaturePads.perolehan.toDataURL();
-            wf.tarikhPerolehan = new Date().toLocaleDateString('ms-MY');
+            const prevWf = getWorkflowObject();
+            setWorkflowObject({
+                ...prevWf,
+                stage: 'pending_pbm',
+                pegawaiPerolehanNama: document.getElementById('perolehan_pegawai_nama').value.trim(),
+                pegawaiPerolehanJawatan: document.getElementById('perolehan_pegawai_jawatan').value.trim(),
+                ulasanPerolehan: document.getElementById('perolehan_ulasan_input').value.trim(),
+                signatureImgPerolehan: signaturePads.perolehan.toDataURL(),
+                tarikhPerolehan: new Date().toLocaleDateString('ms-MY')
+            });
 
-            localStorage.setItem('kertas_perakuan_workflow', JSON.stringify(wf));
             checkWorkflowStatus();
             await simpanKertasPerakuan(false);
             alert('Pengesahan Pihak Perolehan berjaya disimpan ke Supabase dan dihantar ke PIHAK BERKUASA!');
@@ -2289,15 +2303,17 @@
                 return;
             }
 
-            const wf = getWorkflowObject();
-            wf.stage = 'completed';
-            wf.statusPbm = document.getElementById('pbm_status_select').value;
-            wf.namaPbm = document.getElementById('pbm_nama_input').value.trim();
-            wf.ulasanPbm = document.getElementById('pbm_ulasan_input').value.trim();
-            wf.signatureImgPbm = signaturePads.pbm.toDataURL();
-            wf.tarikhPbm = new Date().toLocaleDateString('ms-MY');
+            const prevWf = getWorkflowObject();
+            const wf = setWorkflowObject({
+                ...prevWf,
+                stage: 'completed',
+                statusPbm: document.getElementById('pbm_status_select').value,
+                namaPbm: document.getElementById('pbm_nama_input').value.trim(),
+                ulasanPbm: document.getElementById('pbm_ulasan_input').value.trim(),
+                signatureImgPbm: signaturePads.pbm.toDataURL(),
+                tarikhPbm: new Date().toLocaleDateString('ms-MY')
+            });
 
-            localStorage.setItem('kertas_perakuan_workflow', JSON.stringify(wf));
             checkWorkflowStatus();
             await simpanKertasPerakuan(false);
             alert(`Keputusan Pihak Berkuasa (${wf.statusPbm}) berjaya disimpan ke Supabase dan dihantar balik ke Admin!`);
@@ -2659,10 +2675,10 @@
                         <td style="text-align: center; font-size: 0.8rem;">${item.masa_simpan || '-'}</td>
                         <td style="text-align: center;"><span class="badge-status ${badgeClass}">${st}</span></td>
                         <td style="text-align: center; white-space: nowrap;">
-                            <button type="button" class="gov-btn gov-btn-primary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="bukaRekodDariFolder('${encodeURIComponent(item.rekod_id)}')">
+                            <button type="button" class="gov-btn gov-btn-primary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="bukaRekodDariFolder('${encodeURIComponent(item.rekod_id || '')}', '${item.id || ''}')">
                                 <i class="fa-solid fa-eye"></i> Buka
                             </button>
-                            <button type="button" class="gov-btn" style="padding: 5px 10px; font-size: 0.78rem; color: #dc2626; border-color: #fca5a5;" onclick="padamRekodDariFolder('${encodeURIComponent(item.rekod_id)}')">
+                            <button type="button" class="gov-btn" style="padding: 5px 10px; font-size: 0.78rem; color: #dc2626; border-color: #fca5a5;" onclick="padamRekodDariFolder('${encodeURIComponent(item.rekod_id || '')}', '${item.id || ''}')">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </td>
@@ -2671,15 +2687,16 @@
             }).join('');
         }
 
-        async function bukaRekodDariFolder(encodedId) {
-            const rekodId = decodeURIComponent(encodedId);
+        async function bukaRekodDariFolder(encodedId, fallbackId = '') {
+            const rekodId = decodeURIComponent(encodedId || '');
+            const queryId = rekodId || String(fallbackId || '');
             try {
-                const res = await fetch(`/api/admin/latihan-modul/kertas_perakuan?rekod_id=${encodeURIComponent(rekodId)}`);
+                const res = await fetch(`/api/admin/latihan-modul/kertas_perakuan?rekod_id=${encodeURIComponent(queryId)}`);
                 if (!res.ok) return;
                 const item = await res.json();
-                if (!item || !item.rekod_id) return;
+                if (!item || (!item.rekod_id && !item.id)) return;
 
-                activeRekodId = item.rekod_id;
+                activeRekodId = item.rekod_id || String(item.id);
 
                 if (item.modul_data) {
                     if (item.modul_data.maklumat) localStorage.setItem('admin_modul_maklumat_kursus', JSON.stringify(item.modul_data.maklumat));
@@ -2705,14 +2722,36 @@
             }
         }
 
-        async function padamRekodDariFolder(encodedId) {
-            if (!confirm('Adakah anda pasti ingin memadam Kertas Perakuan ini daripada pangkalan data Supabase?')) return;
-            const rekodId = decodeURIComponent(encodedId);
+        async function padamRekodDariFolder(encodedId, fallbackId = '') {
+            if (!confirm('Adakah anda pasti ingin memadam Kertas Perakuan ini daripada pangkalan data?')) return;
+            const rekodId = decodeURIComponent(encodedId || '');
+            const targetId = rekodId || String(fallbackId || '');
+
+            if (!targetId) {
+                alert('ID rekod tidak dijumpai untuk dipadam.');
+                return;
+            }
+
             try {
-                await fetch(`/api/admin/kertas-perakuan/${encodeURIComponent(rekodId)}`, { method: 'DELETE' });
+                const res = await fetch(`/api/admin/kertas-perakuan/${encodeURIComponent(targetId)}`, {
+                    method: 'DELETE'
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok) {
+                    alert('Gagal memadam rekod: ' + (data.error || `Status ${res.status}`));
+                    return;
+                }
+
+                if (activeRekodId === rekodId || activeRekodId === String(fallbackId)) {
+                    activeRekodId = null;
+                    localStorage.removeItem('admin_kertas_perakuan_saved');
+                }
+
                 await renderFolderKertasPerakuan();
+                alert(data.message || 'Kertas Perakuan berjaya dipadam!');
             } catch (e) {
-                alert('Gagal memadam rekod: ' + e.message);
+                alert('Ralat rangkaian semasa memadam rekod: ' + e.message);
             }
         }
 
@@ -2882,12 +2921,14 @@
                     `).join('');
                 }
             }
-            if (workflowObj && typeof workflowObj === 'object') {
-                localStorage.setItem('kertas_perakuan_workflow', JSON.stringify(workflowObj));
+            if (workflowObj && typeof workflowObj === 'object' && Object.keys(workflowObj).length > 0) {
+                setWorkflowObject(workflowObj);
             }
             if (masaSimpan && document.getElementById('kertas-perakuan-saved-info')) {
                 document.getElementById('kertas-perakuan-saved-info').innerHTML = `<i class="fa-solid fa-circle-check"></i> Disimpan ke Supabase pada: ${masaSimpan}`;
             }
+
+            checkWorkflowStatus();
         }
 
         async function muatKertasPerakuanTersimpan() {
@@ -3435,4 +3476,4 @@
     </script>
 </body>
 </html>
-```[cite: 2]
+
