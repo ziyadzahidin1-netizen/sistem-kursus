@@ -281,7 +281,23 @@ app.post('/api/login', async function(req, res) {
                 return res.status(400).json({ error: 'Sila masukkan kata laluan!' });
             }
 
-            const isMatch = await bcrypt.compare(password, user.password);
+            let isMatch = await bcrypt.compare(password, user.password);
+
+            if (!isMatch && typeof user.password === 'string' && user.password.length > 0) {
+                const normalizedBcryptHash = user.password.startsWith('$2y$')
+                    ? '$2a$' + user.password.slice(4)
+                    : user.password;
+
+                if (normalizedBcryptHash !== user.password) {
+                    isMatch = await bcrypt.compare(password, normalizedBcryptHash);
+                }
+
+                if (isMatch) {
+                    const upgradedHash = await bcrypt.hash(password, 10);
+                    await db.query('UPDATE users SET password = $1 WHERE id = $2', [upgradedHash, user.id]);
+                }
+            }
+
             if (!isMatch) {
                 return res.status(400).json({ error: 'E-mel / No. MyKad atau kata laluan tidak sah!' });
             }

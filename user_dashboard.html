@@ -348,6 +348,8 @@
             gap: 6px;
             font-weight: 600;
             transition: background 0.2s;
+            position: relative;
+            z-index: 2;
         }
         .btn-cert:hover { background-color: #d96d00; }
 
@@ -364,6 +366,8 @@
             gap: 6px;
             font-weight: 600;
             transition: background 0.2s;
+            position: relative;
+            z-index: 2;
         }
         .btn-offer:hover { background-color: #0c2847; }
 
@@ -380,6 +384,8 @@
             gap: 6px;
             font-weight: 600;
             transition: background 0.2s;
+            position: relative;
+            z-index: 2;
         }
         .btn-schedule:hover { background-color: #115e59; }
 
@@ -941,7 +947,7 @@
     </div>
 
     <!-- MODAL POPUP SIJIL PENYERTAAN -->
-    <div id="certModal" class="modal-overlay">
+    <div id="certModal" class="modal-overlay" onclick="if(event.target === this) closeCertModal()">
         <div class="cert-modal-body">
             <div id="certPrintArea" style="text-align: center; background: #ffffff; padding: 15px;">
                 <canvas id="certCanvas" style="max-width: 100%; height: auto; display: block; margin: 0 auto; border: 1px solid #cbd5e1;"></canvas>
@@ -962,7 +968,7 @@
     </div>
 
     <!-- MODAL POPUP SURAT TAWARAN RASMI MOSTI -->
-    <div id="offerModal" class="modal-overlay">
+    <div id="offerModal" class="modal-overlay" onclick="if(event.target === this) closeOfferModal()">
         <div class="cert-modal-body">
             <div id="offerPrintArea" class="official-letter-paper">
                 <!-- KEPALA SURAT RASMI MOSTI -->
@@ -1037,7 +1043,7 @@
                     <tr>
                         <td style="font-weight: bold;">Masa Pendaftaran</td>
                         <td>:</td>
-                        <td><strong>3.00 petang</strong></td>
+                        <td><strong id="offerCourseTime">3.00 petang</strong></td>
                     </tr>
                     <tr>
                         <td style="font-weight: bold;">Jadual Program</td>
@@ -1107,6 +1113,13 @@
         let globalCoursesList = [];
         let warisList = [];
 
+        function isAnyModalOpen() {
+            return Boolean(
+                document.getElementById('offerModal')?.classList.contains('show') ||
+                document.getElementById('certModal')?.classList.contains('show')
+            );
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             const storedUser = sessionStorage.getItem('user') || localStorage.getItem('user');
             if (!storedUser) {
@@ -1138,13 +1151,13 @@
             } catch(e) { console.error(e); }
 
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') {
+                if (document.visibilityState === 'visible' && !isAnyModalOpen()) {
                     loadUserApplications();
                 }
             });
 
             setInterval(() => {
-                if (document.visibilityState === 'visible') {
+                if (document.visibilityState === 'visible' && !isAnyModalOpen()) {
                     loadUserApplications();
                 }
             }, 5000);
@@ -1163,7 +1176,7 @@
                 const res = await fetch('/api/kursus?mode=fast');
                 if (res.ok) {
                     globalCoursesList = await res.json();
-                    if (globalUserApplications.length > 0) {
+                    if (globalUserApplications.length > 0 && !isAnyModalOpen()) {
                         renderApplicationTable(globalUserApplications);
                     }
                 }
@@ -1179,24 +1192,53 @@
         }
 
         function formatRujukanFromCourse(courseInfo, appItem) {
-            if (courseInfo && courseInfo.rujukan_kami && String(courseInfo.rujukan_kami).trim() !== '') {
-                return String(courseInfo.rujukan_kami).trim();
+            const candidates = [
+                courseInfo?.rujukan_kami,
+                courseInfo?.no_rujukan,
+                courseInfo?.rujukan,
+                courseInfo?.ref_no,
+                appItem?.rujukan_kami,
+                appItem?.no_rujukan,
+                appItem?.rujukan
+            ];
+
+            for (const val of candidates) {
+                if (val !== undefined && val !== null && String(val).trim() !== '') {
+                    const cleanVal = String(val).trim();
+                    if (cleanVal.toUpperCase().includes('MOSTI')) {
+                        return cleanVal;
+                    }
+                    return `MOSTI.500-8/2/1 JLD (${cleanVal})`;
+                }
             }
-            if (courseInfo && courseInfo.rujukan_nombor !== undefined && courseInfo.rujukan_nombor !== null && String(courseInfo.rujukan_nombor).trim() !== '') {
-                return `MOSTI.500-8/2/1 JLD (${String(courseInfo.rujukan_nombor).trim()})`;
+
+            const jldNum = courseInfo?.rujukan_nombor ?? courseInfo?.jld ?? appItem?.rujukan_nombor ?? appItem?.jld;
+            if (jldNum !== undefined && jldNum !== null && String(jldNum).trim() !== '') {
+                return `MOSTI.500-8/2/1 JLD (${String(jldNum).trim()})`;
             }
-            if (appItem && appItem.rujukan_kami && String(appItem.rujukan_kami).trim() !== '') {
-                return String(appItem.rujukan_kami).trim();
-            }
+
             return 'MOSTI.500-8/2/1 JLD ( )';
         }
 
         function formatAdminAcceptDate(appItem) {
             if (!appItem) return '-';
-            if (appItem.tarikh_lulus) {
-                return appItem.tarikh_lulus;
+
+            const directText =
+                appItem.tarikh_lulus ||
+                appItem.tarikh_kelulusan ||
+                appItem.tarikh_tawaran ||
+                appItem.tarikh_kemaskini;
+
+            if (directText && String(directText).trim() !== '') {
+                return String(directText).trim();
             }
-            const rawDate = appItem.accepted_at || appItem.updated_at;
+
+            const rawDate =
+                appItem.accepted_at ||
+                appItem.approved_at ||
+                appItem.updated_at ||
+                appItem.created_at;
+
             if (rawDate) {
                 const dt = new Date(rawDate);
                 if (!Number.isNaN(dt.getTime())) {
@@ -1207,6 +1249,7 @@
                     });
                 }
             }
+
             return '-';
         }
 
@@ -1658,7 +1701,9 @@
                     } else {
                         globalUserApplications = [];
                     }
-                    renderApplicationTable(globalUserApplications);
+                    if (!isAnyModalOpen()) {
+                        renderApplicationTable(globalUserApplications);
+                    }
                     if (showFeedback) {
                         alert('Status permohonan telah dikemas kini!');
                     }
@@ -1718,13 +1763,13 @@
                 let actionBtnsHtml = isApproved
                     ? `
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                            <button class="btn-cert" onclick="openCertModal(${index})" title="Paparkan Sijil Penyertaan">
+                            <button type="button" class="btn-cert" onclick="openCertModal(${index})" title="Paparkan Sijil Penyertaan">
                                 <i class="fa-solid fa-certificate"></i> Sijil
                             </button>
-                            <button class="btn-offer" onclick="openOfferModal(${index})" title="Paparkan Surat Tawaran">
+                            <button type="button" class="btn-offer" onclick="openOfferModal(${index})" title="Paparkan Surat Tawaran">
                                 <i class="fa-solid fa-envelope-open-text"></i> Surat Tawaran
                             </button>
-                            <button class="btn-schedule" onclick="handleOpenSchedule(${index})" title="Jadual Program">
+                            <button type="button" class="btn-schedule" onclick="handleOpenSchedule(${index})" title="Jadual Program">
                                 <i class="fa-solid fa-calendar-days"></i> Jadual Program
                             </button>
                         </div>
@@ -1892,21 +1937,37 @@
             const timeText = (courseInfo && courseInfo.masa) || '3.00 petang';
             const unitText = appItem.jabatan || (currentUser && (currentUser.bahagian || currentUser.jabatan)) || '';
 
-            document.getElementById('offerReferenceCode').textContent = rujukanText;
-            document.getElementById('offerLetterDate').textContent = tarikhAdminAccept;
-            document.getElementById('offerRecipientName').textContent = String(namaPemohon).toUpperCase();
-            document.getElementById('offerRecipientUnit').textContent = unitText;
-            document.getElementById('offerCourseTitle').textContent = String(courseName).toUpperCase();
-            document.getElementById('offerCourseBodyTitle').textContent = courseName;
-            document.getElementById('offerCourseDate').textContent = dateText;
-            document.getElementById('offerCourseVenue').textContent = venueText;
-            document.getElementById('offerCourseTime').textContent = timeText;
+            const refEl = document.getElementById('offerReferenceCode');
+            const dateEl = document.getElementById('offerLetterDate');
+            const recipientEl = document.getElementById('offerRecipientName');
+            const unitEl = document.getElementById('offerRecipientUnit');
+            const titleEl = document.getElementById('offerCourseTitle');
+            const bodyTitleEl = document.getElementById('offerCourseBodyTitle');
+            const courseDateEl = document.getElementById('offerCourseDate');
+            const venueEl = document.getElementById('offerCourseVenue');
+            const timeEl = document.getElementById('offerCourseTime');
 
-            document.getElementById('offerModal').classList.add('show');
+            if (refEl) refEl.textContent = rujukanText;
+            if (dateEl) dateEl.textContent = tarikhAdminAccept;
+            if (recipientEl) recipientEl.textContent = String(namaPemohon).toUpperCase();
+            if (unitEl) unitEl.textContent = unitText;
+            if (titleEl) titleEl.textContent = String(courseName).toUpperCase();
+            if (bodyTitleEl) bodyTitleEl.textContent = courseName;
+            if (courseDateEl) courseDateEl.textContent = dateText;
+            if (venueEl) venueEl.textContent = venueText;
+            if (timeEl) timeEl.textContent = timeText;
+
+            const modalEl = document.getElementById('offerModal');
+            if (modalEl) {
+                modalEl.classList.add('show');
+            }
         }
 
         function closeOfferModal() {
-            document.getElementById('offerModal').classList.remove('show');
+            const modalEl = document.getElementById('offerModal');
+            if (modalEl) {
+                modalEl.classList.remove('show');
+            }
         }
 
         function switchMainTab(tabId, btnElement) {
