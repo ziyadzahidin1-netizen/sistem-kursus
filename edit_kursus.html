@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Pengurusan & Edit Semua Kursus - Portal Kursus MOSTI</title>
     
     <!-- Pautan ke Fail CSS Asing -->
@@ -186,7 +189,7 @@
         }
 
         .editor-form-grid label {
-            font-weight: 400;
+            font-weight: 600;
             margin-bottom: 5px;
             display: block;
             color: #1e293b;
@@ -204,28 +207,46 @@
         .rujukan-inline-group {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             flex-wrap: wrap;
-            padding: 8px 12px;
-            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            border: 1px solid #94a3b8;
             border-radius: 6px;
-            background-color: #f8fafc;
+            background-color: #ffffff;
         }
 
         .rujukan-prefix {
             font-size: 14px;
             font-weight: 600;
             color: #0c2847;
+            user-select: none;
         }
 
         .rujukan-num-input {
-            width: 90px;
-            padding: 6px 10px;
-            border: 1px solid #94a3b8;
+            width: 140px;
+            padding: 8px 12px;
+            border: 1.5px solid #2563eb;
             border-radius: 6px;
             font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
             text-align: center;
+            background-color: #f8fafc;
+        }
+
+        .rujukan-num-input:focus {
+            outline: none;
             background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .rujukan-auto-tag {
+            font-size: 12px;
+            color: #0369a1;
+            background-color: #e0f2fe;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
         }
 
         .date-picker-group {
@@ -520,16 +541,22 @@
                         </div>
 
                         <div>
+                            <label for="editor-masa-pendaftaran">Masa Pendaftaran</label>
+                            <input type="text" id="editor-masa-pendaftaran" class="editor-input" placeholder="Contoh: 8.30 pagi - 9.00 pagi">
+                        </div>
+
+                        <div>
                             <label for="editor-tempat">Lokasi / Tempat</label>
                             <input type="text" id="editor-tempat" class="editor-input" placeholder="Contoh: Dewan Perhimpunan MOSTI" required>
                         </div>
 
                         <div class="full-width">
-                            <label for="editor-rujukan-nombor">Rujukan Kami</label>
+                            <label for="editor-rujukan-nombor">Rujukan Kami (Sync Terus ke Surat Tawaran)</label>
                             <div class="rujukan-inline-group">
                                 <span class="rujukan-prefix">MOSTI.500-8/2/1 JLD (</span>
-                                <input type="text" id="editor-rujukan-nombor" class="rujukan-num-input" placeholder="No." maxlength="20">
+                                <input type="text" id="editor-rujukan-nombor" class="rujukan-num-input" placeholder="Auto" maxlength="20">
                                 <span class="rujukan-prefix">)</span>
+                                <span class="rujukan-auto-tag"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-jana jika dibiarkan kosong</span>
                             </div>
                         </div>
 
@@ -633,7 +660,7 @@
 
         function formatRujukanKami(nombor) {
             const cleanNo = String(nombor || '').trim();
-            return `MOSTI.500-8/2/1 JLD (${cleanNo})`;
+            return cleanNo ? `MOSTI.500-8/2/1 JLD (${cleanNo})` : '';
         }
 
         function extractRujukanNombor(item) {
@@ -643,7 +670,10 @@
             }
             const refStr = String(item.rujukan_kami || '');
             const match = refStr.match(/JLD\s*\(\s*([^)]*)\s*\)/i);
-            return match ? match[1].trim() : '';
+            if (match && match[1].trim() !== '') {
+                return match[1].trim();
+            }
+            return item.id ? String(item.id).trim() : '';
         }
 
         function autoFormatDateText() {
@@ -724,7 +754,7 @@
 
             let apiCourses = [];
             try {
-                const response = await fetch('/api/kursus?mode=fast');
+                const response = await fetch(`/api/kursus?mode=fast&t=${Date.now()}`, { cache: 'no-store' });
                 if (response.ok) {
                     apiCourses = await response.json();
                 } else {
@@ -769,7 +799,8 @@
                 const courseImg = cachedImg || item.gambar_url || 'logo.png';
                 const descText = item.penerangan || '-';
                 const localTag = item._isLocalOnly ? ' &bull; REKOD LAMA (LOCAL)' : '';
-                const rujukanText = item.rujukan_kami || formatRujukanKami(extractRujukanNombor(item));
+                const refNo = extractRujukanNombor(item);
+                const rujukanText = refNo ? `MOSTI.500-8/2/1 JLD (${refNo})` : 'MOSTI.500-8/2/1 JLD (Auto)';
 
                 const card = document.createElement('div');
                 card.className = 'card';
@@ -787,6 +818,7 @@
                                 <span><i class="fa-solid fa-hourglass-end"></i> Akhir Mohon: ${item.tarikh_akhir_permohonan || '-'}</span>
                                 <span><i class="fa-solid fa-location-dot"></i> ${item.tempat || '-'}</span>
                                 <span><i class="fa-regular fa-clock"></i> ${item.masa || '-'}</span>
+                                <span><i class="fa-solid fa-clipboard-check"></i> Pendaftaran: ${item.masa_pendaftaran || '-'}</span>
                                 <span><i class="fa-solid fa-hashtag"></i> ${rujukanText}</span>
                             </div>
                         </div>
@@ -845,8 +877,10 @@
             const dateTamatVal = document.getElementById('editor-tarikh-tamat').value;
             const tarikh_akhir_permohonan = document.getElementById('editor-tarikh-akhir-permohonan').value;
             const masa = document.getElementById('editor-masa').value.trim();
+            const masa_pendaftaran = document.getElementById('editor-masa-pendaftaran').value.trim();
             const tempat = document.getElementById('editor-tempat').value.trim();
-            const rujukan_nombor = document.getElementById('editor-rujukan-nombor').value.trim();
+            const rawRujukanNombor = document.getElementById('editor-rujukan-nombor').value.trim();
+            const rujukan_nombor = rawRujukanNombor || (id ? String(id).trim() : '');
             const rujukan_kami = formatRujukanKami(rujukan_nombor);
             const penerangan = document.getElementById('editor-penerangan').value.trim();
             const objektif = document.getElementById('editor-objektif').value.trim();
@@ -865,6 +899,7 @@
                 tarikh_tamat: dateTamatVal,
                 tarikh_akhir_permohonan,
                 masa,
+                masa_pendaftaran,
                 tempat,
                 rujukan_nombor,
                 rujukan_kami,
@@ -906,7 +941,7 @@
 
             if (item.id && !item._isLocalOnly) {
                 try {
-                    const res = await fetch('/api/kursus');
+                    const res = await fetch(`/api/kursus?t=${Date.now()}`, { cache: 'no-store' });
                     if (res.ok) {
                         const allFull = await res.json();
                         const found = allFull.find(c => String(c.id) === String(item.id));
@@ -925,6 +960,7 @@
             document.getElementById('editor-tarikh-tamat').value = fullItem.tarikh_tamat || '';
             document.getElementById('editor-tarikh-akhir-permohonan').value = fullItem.tarikh_akhir_permohonan || '';
             document.getElementById('editor-masa').value = fullItem.masa || '';
+            document.getElementById('editor-masa-pendaftaran').value = fullItem.masa_pendaftaran || '';
             document.getElementById('editor-tempat').value = fullItem.tempat || '';
             document.getElementById('editor-rujukan-nombor').value = extractRujukanNombor(fullItem);
             document.getElementById('editor-penerangan').value = fullItem.penerangan || '';
@@ -994,6 +1030,7 @@
         function resetEditorForm() {
             document.getElementById('editor-course-id').value = '';
             document.getElementById('admin-course-form').reset();
+            document.getElementById('editor-masa-pendaftaran').value = '';
             document.getElementById('editor-rujukan-nombor').value = '';
             document.getElementById('img-preview').style.display = 'none';
             clearJadualProgramFile();

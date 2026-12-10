@@ -19,7 +19,9 @@ app.use(express.static(path.join(__dirname), {
     maxAge: '1h',
     setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
-            res.setHeader('Cache-Control', 'no-cache');
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
         }
     }
 }));
@@ -41,6 +43,7 @@ function invalidateCoursesCache() {
 }
 
 let poolInstance = null;
+let courseColumnsEnsured = false;
 
 function getDb() {
     if (poolInstance) return poolInstance;
@@ -56,6 +59,7 @@ function getDb() {
             connectionString: dbUrl,
             ssl: false
         });
+        ensureCourseColumns(poolInstance).catch(() => {});
         return poolInstance;
     } catch (err) {
         console.error("PostgreSQL Init Error:", err.message);
@@ -64,6 +68,36 @@ function getDb() {
 }
 
 const tableColumnsCache = {};
+
+async function ensureCourseColumns(db) {
+    if (!db || courseColumnsEnsured) return;
+    try {
+        await db.query(`
+            ALTER TABLE courses
+            ADD COLUMN IF NOT EXISTS rujukan_nombor TEXT,
+            ADD COLUMN IF NOT EXISTS rujukan_kami TEXT,
+            ADD COLUMN IF NOT EXISTS masa_pendaftaran TEXT
+        `);
+        await db.query(`
+            ALTER TABLE applications
+            ADD COLUMN IF NOT EXISTS kursus_id TEXT,
+            ADD COLUMN IF NOT EXISTS tarikh_lulus TEXT,
+            ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ,
+            ADD COLUMN IF NOT EXISTS ulasan_admin TEXT
+        `);
+        await db.query(`
+            UPDATE courses
+            SET rujukan_nombor = id::text,
+                rujukan_kami = 'MOSTI.500-8/2/1 JLD (' || id::text || ')'
+            WHERE rujukan_nombor IS NULL OR TRIM(rujukan_nombor) = ''
+        `);
+        delete tableColumnsCache['courses'];
+        delete tableColumnsCache['applications'];
+        courseColumnsEnsured = true;
+    } catch (e) {
+        console.warn("Ralat pastikan kolum:", e.message);
+    }
+}
 
 async function getTableColumns(db, tableName) {
     if (tableColumnsCache[tableName]) return tableColumnsCache[tableName];
@@ -82,6 +116,9 @@ async function getTableColumns(db, tableName) {
 }
 
 async function filterExistingColumns(db, tableName, payload) {
+    if (tableName === 'courses' || tableName === 'applications') {
+        await ensureCourseColumns(db);
+    }
     const existingKeys = await getTableColumns(db, tableName);
     if (!existingKeys || existingKeys.length === 0) return payload;
 
@@ -451,9 +488,10 @@ app.post('/api/reset-password', async (req, res) => {
 app.get('/api/kursus', async (req, res) => {
     try {
         const isFastMode = req.query.mode === 'fast';
+        const hasCacheBuster = Boolean(req.query.t);
         const now = Date.now();
 
-        if (isFastMode && cachedCoursesLight && (now - cachedCoursesTimestamp) < COURSES_CACHE_TTL) {
+        if (isFastMode && !hasCacheBuster && cachedCoursesLight && (now - cachedCoursesTimestamp) < COURSES_CACHE_TTL) {
             res.setHeader('Cache-Control', 'public, max-age=60');
             return res.status(200).json(cachedCoursesLight);
         }
@@ -461,23 +499,43 @@ app.get('/api/kursus', async (req, res) => {
         const db = getDb();
         if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
+        await ensureCourseColumns(db);
+
         if (isFastMode) {
             try {
                 const result = await db.query(
-                    'SELECT id, tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, penerangan, bidang, masa, rujukan_nombor, rujukan_kami, jadual_program, created_at FROM courses ORDER BY created_at DESC'
+                    'SELECT id, tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, penerangan, bidang, masa, masa_pendaftaran, rujukan_nombor, rujukan_kami, jadual_program, created_at FROM courses ORDER BY created_at DESC'
                 );
-                const lightList = result.rows.map(item => ({ ...item, has_image: true }));
+                const lightList = result.rows.map(item => {
+                    const refNo = (item.rujukan_nombor && String(item.rujukan_nombor).trim()) || String(item.id);
+                    return {
+                        ...item,
+                        rujukan_nombor: refNo,
+                        rujukan_kami: (item.rujukan_kami && String(item.rujukan_kami).trim()) || `MOSTI.500-8/2/1 JLD (${refNo})`,
+                        has_image: true
+                    };
+                });
                 cachedCoursesLight = lightList;
                 cachedCoursesTimestamp = now;
 
-                res.setHeader('Cache-Control', 'public, max-age=60');
+                if (hasCacheBuster) {
+                    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+                } else {
+                    res.setHeader('Cache-Control', 'public, max-age=60');
+                }
                 return res.status(200).json(lightList);
             } catch (err) {
                 const fallbackRes = await db.query('SELECT * FROM courses ORDER BY created_at DESC');
                 const stripped = fallbackRes.rows.map(c => {
                     if (c.gambar_url) cachedCoursesImages[c.id] = c.gambar_url;
+                    const refNo = (c.rujukan_nombor && String(c.rujukan_nombor).trim()) || String(c.id);
                     const { gambar_url, objektif, ...rest } = c;
-                    return { ...rest, has_image: Boolean(gambar_url) };
+                    return {
+                        ...rest,
+                        rujukan_nombor: refNo,
+                        rujukan_kami: (c.rujukan_kami && String(c.rujukan_kami).trim()) || `MOSTI.500-8/2/1 JLD (${refNo})`,
+                        has_image: Boolean(gambar_url)
+                    };
                 });
                 cachedCoursesLight = stripped;
                 cachedCoursesTimestamp = now;
@@ -485,8 +543,17 @@ app.get('/api/kursus', async (req, res) => {
             }
         }
 
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         const result = await db.query('SELECT * FROM courses ORDER BY created_at DESC');
-        return res.status(200).json(result.rows || []);
+        const normalizedRows = (result.rows || []).map(c => {
+            const refNo = (c.rujukan_nombor && String(c.rujukan_nombor).trim()) || String(c.id);
+            return {
+                ...c,
+                rujukan_nombor: refNo,
+                rujukan_kami: (c.rujukan_kami && String(c.rujukan_kami).trim()) || `MOSTI.500-8/2/1 JLD (${refNo})`
+            };
+        });
+        return res.status(200).json(normalizedRows);
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
     }
@@ -522,13 +589,22 @@ app.post('/api/kursus', async (req, res) => {
         const db = getDb();
         if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
-        const { tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, rujukan_nombor, rujukan_kami, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon, jadual_program } = req.body || {};
+        await ensureCourseColumns(db);
+
+        const { tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, rujukan_nombor, rujukan_kami, penerangan, gambar_url, bidang, masa, masa_pendaftaran, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon, jadual_program } = req.body || {};
         if (!tajuk || !tarikh || !tempat || !penerangan) {
             return res.status(400).json({ error: 'Sila lengkapkan semua medan wajib!' });
         }
 
-        const cleanRefNo = rujukan_nombor !== undefined ? String(rujukan_nombor).trim() : '';
-        const finalRefKami = rujukan_kami || `MOSTI.500-8/2/1 JLD (${cleanRefNo})`;
+        let cleanRefNo = rujukan_nombor !== undefined && rujukan_nombor !== null ? String(rujukan_nombor).trim() : '';
+        if (!cleanRefNo && rujukan_kami) {
+            const match = String(rujukan_kami).match(/\(([^)]+)\)/);
+            if (match && match[1].trim()) cleanRefNo = match[1].trim();
+        }
+
+        const cleanMasaPendaftaran = (masa_pendaftaran !== undefined && masa_pendaftaran !== null && String(masa_pendaftaran).trim() !== '')
+            ? String(masa_pendaftaran).trim()
+            : (masa ? String(masa).trim() : '');
 
         const rawData = {
             tajuk,
@@ -536,12 +612,13 @@ app.post('/api/kursus', async (req, res) => {
             tarikh_tutup: tarikh_tutup || null,
             tarikh_akhir_permohonan: tarikh_akhir_permohonan || null,
             tempat,
-            rujukan_nombor: cleanRefNo,
-            rujukan_kami: finalRefKami,
+            rujukan_nombor: cleanRefNo || null,
+            rujukan_kami: cleanRefNo ? `MOSTI.500-8/2/1 JLD (${cleanRefNo})` : null,
             penerangan,
             gambar_url,
             bidang,
             masa,
+            masa_pendaftaran: cleanMasaPendaftaran,
             objektif,
             penyelaras_nama,
             penyelaras_emel,
@@ -559,8 +636,20 @@ app.post('/api/kursus', async (req, res) => {
             values
         );
 
+        const inserted = result.rows[0];
+        if (inserted && !cleanRefNo) {
+            const autoRefNo = String(inserted.id);
+            const autoRefKami = `MOSTI.500-8/2/1 JLD (${autoRefNo})`;
+            await db.query(
+                `UPDATE courses SET rujukan_nombor = $1, rujukan_kami = $2 WHERE id = $3`,
+                [autoRefNo, autoRefKami, inserted.id]
+            );
+            inserted.rujukan_nombor = autoRefNo;
+            inserted.rujukan_kami = autoRefKami;
+        }
+
         invalidateCoursesCache();
-        broadcastEvent({ type: 'COURSE_UPDATED' });
+        broadcastEvent({ type: 'COURSE_UPDATED', courseId: inserted?.id });
         return res.status(201).json({ message: 'Kursus berjaya ditambah!', data: result.rows });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -572,11 +661,24 @@ app.put('/api/kursus/:id', async (req, res) => {
         const db = getDb();
         if (!db) return res.status(500).json({ error: 'Tetapan DATABASE_URL tidak dijumpai.' });
 
-        const { id } = req.params;
-        const { tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, rujukan_nombor, rujukan_kami, penerangan, gambar_url, bidang, masa, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon, jadual_program } = req.body || {};
+        await ensureCourseColumns(db);
 
-        const cleanRefNo = rujukan_nombor !== undefined ? String(rujukan_nombor).trim() : '';
-        const finalRefKami = rujukan_kami || `MOSTI.500-8/2/1 JLD (${cleanRefNo})`;
+        const { id } = req.params;
+        const { tajuk, tarikh, tarikh_tutup, tarikh_akhir_permohonan, tempat, rujukan_nombor, rujukan_kami, penerangan, gambar_url, bidang, masa, masa_pendaftaran, objektif, penyelaras_nama, penyelaras_emel, penyelaras_telefon, jadual_program } = req.body || {};
+
+        let cleanRefNo = rujukan_nombor !== undefined && rujukan_nombor !== null ? String(rujukan_nombor).trim() : '';
+        if (!cleanRefNo && rujukan_kami) {
+            const match = String(rujukan_kami).match(/\(([^)]+)\)/);
+            if (match && match[1].trim()) cleanRefNo = match[1].trim();
+        }
+        if (!cleanRefNo) {
+            cleanRefNo = String(id).trim();
+        }
+
+        const finalRefKami = `MOSTI.500-8/2/1 JLD (${cleanRefNo})`;
+        const cleanMasaPendaftaran = (masa_pendaftaran !== undefined && masa_pendaftaran !== null && String(masa_pendaftaran).trim() !== '')
+            ? String(masa_pendaftaran).trim()
+            : (masa ? String(masa).trim() : '');
 
         const rawData = {
             tajuk,
@@ -590,6 +692,7 @@ app.put('/api/kursus/:id', async (req, res) => {
             gambar_url,
             bidang,
             masa,
+            masa_pendaftaran: cleanMasaPendaftaran,
             objektif,
             penyelaras_nama,
             penyelaras_emel,
@@ -608,7 +711,7 @@ app.put('/api/kursus/:id', async (req, res) => {
         );
 
         invalidateCoursesCache();
-        broadcastEvent({ type: 'COURSE_UPDATED' });
+        broadcastEvent({ type: 'COURSE_UPDATED', courseId: id });
         return res.status(200).json({ message: 'Kursus berjaya dikemas kini!' });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -624,7 +727,7 @@ app.delete('/api/kursus/:id', async (req, res) => {
         await db.query('DELETE FROM courses WHERE id = $1', [id]);
 
         invalidateCoursesCache();
-        broadcastEvent({ type: 'COURSE_UPDATED' });
+        broadcastEvent({ type: 'COURSE_UPDATED', courseId: id });
         return res.status(200).json({ message: 'Kursus berjaya dipadam!' });
     } catch (error) {
         return res.status(500).json({ error: 'Ralat Server: ' + error.message });
@@ -753,13 +856,16 @@ app.post('/api/mohon', async function(req, res) {
         }
 
         const db = getDb();
+        let matchedCourse = null;
 
         if (db && kursus) {
+            await ensureCourseColumns(db);
             const courseRes = await db.query(
-                'SELECT tarikh_tutup, tarikh_akhir_permohonan, tarikh FROM courses WHERE tajuk = $1 LIMIT 1',
+                'SELECT * FROM courses WHERE tajuk = $1 LIMIT 1',
                 [kursus]
             );
             const courseInfo = courseRes.rows[0];
+            matchedCourse = courseInfo || null;
 
             if (courseInfo) {
                 const today = new Date();
@@ -790,6 +896,7 @@ app.post('/api/mohon', async function(req, res) {
             nama: nama,
             email: email,
             emel_penyelia: emel_penyelia || '',
+            kursus_id: matchedCourse ? matchedCourse.id : null,
             nama_kursus: kursus,
             kursus: kursus,
             tarikh: todayStr,
@@ -897,7 +1004,7 @@ app.put('/api/admin/applications/:id/status', async (req, res) => {
         const { id } = req.params;
         const { status, ulasan_admin, ulasan, tarikh_lulus, accepted_at } = req.body || {};
 
-        const isApproved = status === 'Berjaya' || status === 'Lulus' || status === 'Hadir';
+        const isApproved = ['Berjaya', 'Lulus', 'Hadir'].includes(String(status || '').trim());
         const finalAcceptedAt = isApproved ? (accepted_at || new Date().toISOString()) : null;
         const finalTarikhLulus = isApproved
             ? (tarikh_lulus || new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }))
@@ -914,10 +1021,10 @@ app.put('/api/admin/applications/:id/status', async (req, res) => {
 
         const db = getDb();
         if (db) {
+            await ensureCourseColumns(db);
             const rawUpdate = {
                 status,
-                ulasan_admin,
-                ulasan,
+                ulasan_admin: ulasan_admin !== undefined ? ulasan_admin : ulasan,
                 tarikh_lulus: finalTarikhLulus,
                 accepted_at: finalAcceptedAt
             };
@@ -933,7 +1040,7 @@ app.put('/api/admin/applications/:id/status', async (req, res) => {
             }
         }
 
-        broadcastEvent({ type: 'APPLICATION_UPDATED' });
+        broadcastEvent({ type: 'APPLICATION_UPDATED', applicationId: id, status });
         return res.status(200).json({
             message: 'Status permohonan berjaya dikemas kini!',
             tarikh_lulus: finalTarikhLulus,
@@ -1318,20 +1425,64 @@ app.get('/api/user/applications/:ic', async (req, res) => {
         let dbApps = [];
 
         if (db) {
+            await ensureCourseColumns(db);
             try {
-                const res1 = await db.query('SELECT * FROM applications WHERE ic = $1 ORDER BY created_at DESC', [cleanIc]);
+                const res1 = await db.query(
+                    `SELECT a.*,
+                            c.id AS matched_course_id,
+                            COALESCE(NULLIF(TRIM(c.rujukan_nombor), ''), c.id::text) AS course_rujukan_nombor,
+                            COALESCE(NULLIF(TRIM(c.rujukan_kami), ''), 'MOSTI.500-8/2/1 JLD (' || c.id::text || ')') AS course_rujukan_kami,
+                            c.masa_pendaftaran AS course_masa_pendaftaran,
+                            c.tarikh AS course_tarikh,
+                            c.tempat AS course_tempat
+                     FROM applications a
+                     LEFT JOIN courses c
+                       ON (a.kursus_id::text = c.id::text OR LOWER(TRIM(COALESCE(a.nama_kursus, a.kursus, ''))) = LOWER(TRIM(COALESCE(c.tajuk, ''))))
+                     WHERE a.ic = $1
+                     ORDER BY a.created_at DESC`,
+                    [cleanIc]
+                );
                 dbApps = res1.rows || [];
-            } catch (e) {}
+            } catch (e) {
+                try {
+                    const fallback1 = await db.query('SELECT * FROM applications WHERE ic = $1 ORDER BY created_at DESC', [cleanIc]);
+                    dbApps = fallback1.rows || [];
+                } catch (err2) {}
+            }
 
             try {
-                const res2 = await db.query('SELECT * FROM applications WHERE user_ic = $1 ORDER BY created_at DESC', [cleanIc]);
+                const res2 = await db.query(
+                    `SELECT a.*,
+                            c.id AS matched_course_id,
+                            COALESCE(NULLIF(TRIM(c.rujukan_nombor), ''), c.id::text) AS course_rujukan_nombor,
+                            COALESCE(NULLIF(TRIM(c.rujukan_kami), ''), 'MOSTI.500-8/2/1 JLD (' || c.id::text || ')') AS course_rujukan_kami,
+                            c.masa_pendaftaran AS course_masa_pendaftaran,
+                            c.tarikh AS course_tarikh,
+                            c.tempat AS course_tempat
+                     FROM applications a
+                     LEFT JOIN courses c
+                       ON (a.kursus_id::text = c.id::text OR LOWER(TRIM(COALESCE(a.nama_kursus, a.kursus, ''))) = LOWER(TRIM(COALESCE(c.tajuk, ''))))
+                     WHERE a.user_ic = $1
+                     ORDER BY a.created_at DESC`,
+                    [cleanIc]
+                );
                 if (res2.rows && res2.rows.length > 0) {
                     const existingIds = new Set(dbApps.map(a => a.id));
                     for (const row of res2.rows) {
                         if (!existingIds.has(row.id)) dbApps.push(row);
                     }
                 }
-            } catch (e) {}
+            } catch (e) {
+                try {
+                    const fallback2 = await db.query('SELECT * FROM applications WHERE user_ic = $1 ORDER BY created_at DESC', [cleanIc]);
+                    if (fallback2.rows && fallback2.rows.length > 0) {
+                        const existingIds = new Set(dbApps.map(a => a.id));
+                        for (const row of fallback2.rows) {
+                            if (!existingIds.has(row.id)) dbApps.push(row);
+                        }
+                    }
+                } catch (err2) {}
+            }
         }
 
         const memApps = memoryApplications.filter(a => a.ic === cleanIc || a.user_ic === cleanIc);
